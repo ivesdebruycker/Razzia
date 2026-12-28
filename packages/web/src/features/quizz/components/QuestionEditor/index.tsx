@@ -1,3 +1,4 @@
+import { resolveTheme } from "@razzia/common/theme"
 import GameBackground from "@razzia/web/components/GameBackground"
 import { QUESTION_REGISTRY } from "@razzia/web/features/questions"
 import QuestionEditorAnswers from "@razzia/web/features/quizz/components/QuestionEditor/QuestionEditorAnswers"
@@ -8,7 +9,8 @@ import QuestionEditorTitle from "@razzia/web/features/quizz/components/QuestionE
 import { useQuizzEditor } from "@razzia/web/features/quizz/contexts/quizz-editor-context"
 
 const QuestionEditor = () => {
-  const { currentQuestion, currentQuestionId, isRemoving } = useQuizzEditor()
+  const { currentQuestion, currentQuestionId, isRemoving, theme, rounds } =
+    useQuizzEditor()
   const AnswersEditor =
     QUESTION_REGISTRY[currentQuestion.type].AnswersEditor ??
     QuestionEditorAnswers
@@ -25,7 +27,11 @@ const QuestionEditor = () => {
         <QuestionEditorNote />
         <AnswersEditor key={currentQuestionId} />
 
-        <GameBackground />
+        <GameBackground
+          background={
+            resolveTheme({ theme, rounds }, currentQuestion.category).background
+          }
+        />
       </main>
       <QuestionEditorConfig />
     </div>

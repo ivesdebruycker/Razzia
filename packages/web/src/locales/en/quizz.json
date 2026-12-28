@@ -101,5 +101,15 @@
   },
   "addAnswer": "Add answer",
   "removeAnswer": "Remove answer",
-  "markCorrect": "Mark {{label}} as correct"
+  "markCorrect": "Mark {{label}} as correct",
+  "theme": {
+    "quizz": "Quizz theme",
+    "round": "Round theme: {{name}}",
+    "background": "Background",
+    "primary": "Main color",
+    "answers": "Answer colors",
+    "inherited": "Same as default",
+    "reset": "Reset",
+    "hint": "A round uses the quizz theme for what it does not set, and the quizz uses the site theme."
+  }
 }

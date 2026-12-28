@@ -1,5 +1,7 @@
 import { z } from "zod"
 import {
+  BRANDING_URL_PREFIX,
+  MAX_ANSWERS,
   MAX_MEDIA_SIZE,
   MEDIA_TYPES,
   MEDIA_URL_PREFIX,
@@ -22,6 +24,34 @@ export const questionMediaValidator = z.object({
         url.startsWith(MEDIA_URL_PREFIX) || z.url().safeParse(url).success,
       "errors:quizz.invalidMediaUrl",
     ),
+})
+
+const colorValidator = z
+  .string()
+  .regex(/^#[0-9a-f]{6}$/iu, "errors:quizz.invalidColor")
+
+export const themeValidator = z.object({
+  background: z
+    .string()
+    .trim()
+    .refine(
+      (url) =>
+        url === "" ||
+        url.startsWith(MEDIA_URL_PREFIX) ||
+        url.startsWith(BRANDING_URL_PREFIX) ||
+        z.url({ protocol: /^https?$/u }).safeParse(url).success,
+      "errors:quizz.invalidMediaUrl",
+    )
+    .transform((url) => url || undefined)
+    .optional(),
+  colors: z
+    .object({
+      primary: colorValidator.optional(),
+      secondary: colorValidator.optional(),
+      correct: colorValidator.optional(),
+    })
+    .optional(),
+  answerColors: z.array(colorValidator).max(MAX_ANSWERS).optional(),
 })
 
 export const mediaUploadValidator = z.object({
@@ -61,6 +91,8 @@ export const quizzValidator = z
   .object({
     gameMode: z.enum(QUIZZ_MODES),
     subject: z.string().min(1, "errors:quizz.subjectEmpty"),
+    theme: themeValidator.optional(),
+    rounds: z.record(z.string(), themeValidator).optional(),
     questions: z.array(questionValidator).min(1, "errors:quizz.noQuestions"),
   })
   .superRefine((quizz, ctx) => {

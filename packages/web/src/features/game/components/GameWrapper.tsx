@@ -31,6 +31,7 @@ type Props = PropsWithChildren & {
   onNext?: () => void
   onBack?: () => void
   manager?: boolean
+  background?: string
 }
 
 const GameWrapper = ({
@@ -39,6 +40,7 @@ const GameWrapper = ({
   onNext,
   onBack,
   manager,
+  background,
 }: Props) => {
   const { isConnected } = useSocket()
   const { player, gameMode } = usePlayerStore()
@@ -90,7 +92,7 @@ const GameWrapper = ({
 
   return (
     <section className="relative flex min-h-dvh">
-      <GameBackground />
+      <GameBackground background={background} />
 
       <div className="z-10 flex w-full flex-1 flex-col justify-between">
         {!isConnected && !statusName ? (

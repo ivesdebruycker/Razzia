@@ -5,8 +5,14 @@ import ConfigField from "@razzia/web/features/quizz/components/QuestionEditor/Qu
 import { useQuizzEditor } from "@razzia/web/features/quizz/contexts/quizz-editor-context"
 
 const CategoryField = () => {
-  const { questions, currentQuestion, currentIndex, updateQuestion } =
-    useQuizzEditor()
+  const {
+    questions,
+    currentQuestion,
+    currentIndex,
+    updateQuestion,
+    rounds,
+    updateRounds,
+  } = useQuizzEditor()
   const { t } = useTranslation()
 
   const categories = [
@@ -18,7 +24,28 @@ const CategoryField = () => {
   ]
 
   const handleChange = (value: string) => {
+    const previous = currentQuestion.category?.trim()
+    const next = value.trim()
+    const isLastOfRound = !questions.some(
+      (question, index) =>
+        index !== currentIndex && question.category?.trim() === previous,
+    )
+
     updateQuestion(currentIndex, { category: value || undefined })
+
+    // Renaming the last question of a round renames the round: keep its theme.
+    if (
+      previous &&
+      next &&
+      previous !== next &&
+      isLastOfRound &&
+      rounds?.[previous] &&
+      !rounds[next]
+    ) {
+      const { [previous]: theme, ...others } = rounds
+
+      updateRounds({ ...others, [next]: theme })
+    }
   }
 
   return (

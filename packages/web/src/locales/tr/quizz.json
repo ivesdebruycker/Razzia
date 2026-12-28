@@ -101,5 +101,15 @@
   },
   "addAnswer": "Cevap ekle",
   "removeAnswer": "Cevabı kaldır",
-  "markCorrect": "{{label}} seçeneğini doğru olarak işaretle"
+  "markCorrect": "{{label}} seçeneğini doğru olarak işaretle",
+  "theme": {
+    "quizz": "Quiz teması",
+    "round": "Tur teması: {{name}}",
+    "background": "Arka plan",
+    "primary": "Ana renk",
+    "answers": "Cevap renkleri",
+    "inherited": "Varsayılanla aynı",
+    "reset": "Sıfırla",
+    "hint": "Tur, belirlemediği ayarlar için quiz temasını, quiz de site temasını kullanır."
+  }
 }

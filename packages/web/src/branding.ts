@@ -1,5 +1,7 @@
 import type { ReactEventHandler } from "react"
 import { z } from "zod"
+import type { QuizzTheme } from "@razzia/common/types/game"
+import { MAX_ANSWERS } from "@razzia/common/constants"
 
 const brandingSchema = z.object({
   appName: z.string().optional(),
@@ -78,6 +80,35 @@ export const applyBranding = (theme: BrandingTheme | null): void => {
     if (favicon) {
       favicon.href = theme.favicon
     }
+  }
+}
+
+const THEME_COLORS = ["primary", "secondary", "correct"] as const
+
+/**
+ * Applies the colors of a quiz or round on top of the branding. Whatever the
+ * theme leaves out goes back to the branding, then to the default look.
+ */
+export const applyGameTheme = (theme: QuizzTheme | null): void => {
+  const { style } = document.documentElement
+
+  const setColor = (name: string, color: string | undefined) => {
+    if (color) {
+      style.setProperty(`--color-${name}`, color)
+    } else {
+      style.removeProperty(`--color-${name}`)
+    }
+  }
+
+  for (const name of THEME_COLORS) {
+    setColor(name, theme?.colors?.[name] ?? current?.colors?.[name])
+  }
+
+  for (let index = 0; index < MAX_ANSWERS; index += 1) {
+    setColor(
+      `answer-${index + 1}`,
+      theme?.answerColors?.[index] ?? current?.answerColors?.[index],
+    )
   }
 }
 

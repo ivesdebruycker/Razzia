@@ -16,6 +16,7 @@ import {
 import type {
   Question,
   QuizzMode,
+  QuizzTheme,
   QuizzWithId,
 } from "@razzia/common/types/game"
 import { QUESTION_TYPES, QUIZZ_MODES } from "@razzia/common/constants"
@@ -27,12 +28,16 @@ import {
 export interface QuizzFormValues {
   gameMode: QuizzMode
   subject: string
+  theme?: QuizzTheme
+  rounds?: Record<string, QuizzTheme>
   questions: Question[]
 }
 
 interface QuizzEditorContextType {
   quizzId: string | null
   gameMode: QuizzMode
+  theme: QuizzTheme | undefined
+  rounds: Record<string, QuizzTheme> | undefined
   questions: Question[]
   questionIds: string[]
   currentIndex: number
@@ -44,6 +49,8 @@ interface QuizzEditorContextType {
   removeQuestion: (_index: number) => void
   reorderQuestions: (_from: number, _to: number) => void
   updateQuestion: (_index: number, _updates: Partial<Question>) => void
+  updateTheme: (_theme: QuizzTheme) => void
+  updateRounds: (_rounds: Record<string, QuizzTheme>) => void
   questionPath: <K extends FieldPath<Question>>(
     _field: K,
   ) => `questions.${number}.${K}`
@@ -76,6 +83,8 @@ export const QuizzEditorProvider = ({
     defaultValues: {
       gameMode: initialData?.gameMode ?? QUIZZ_MODES.QUIZ,
       subject: initialData?.subject ?? "Untitled Quizz",
+      theme: initialData?.theme,
+      rounds: initialData?.rounds,
       questions: initialData ? initialData.questions : [defaultQuestion()],
     },
   })
@@ -90,6 +99,8 @@ export const QuizzEditorProvider = ({
 
   const questions = useWatch({ control, name: "questions" })
   const gameMode = useWatch({ control, name: "gameMode" })
+  const theme = useWatch({ control, name: "theme" })
+  const rounds = useWatch({ control, name: "rounds" })
   const safeIndex = clampIndex(currentIndex, questions.length)
   const currentQuestion = questions[safeIndex]
   const questionIds = fields.map((field) => field.id)
@@ -134,12 +145,22 @@ export const QuizzEditorProvider = ({
     )
   }
 
+  const updateTheme = (nextTheme: QuizzTheme) => {
+    setValue("theme", nextTheme, { shouldDirty: true })
+  }
+
+  const updateRounds = (nextRounds: Record<string, QuizzTheme>) => {
+    setValue("rounds", nextRounds, { shouldDirty: true })
+  }
+
   return (
     <FormProvider {...form}>
       <QuizzEditorContext.Provider
         value={{
           quizzId: initialData?.id ?? null,
           gameMode,
+          theme,
+          rounds,
           questions,
           questionIds,
           currentIndex,
@@ -151,6 +172,8 @@ export const QuizzEditorProvider = ({
           removeQuestion,
           reorderQuestions,
           updateQuestion,
+          updateTheme,
+          updateRounds,
           questionPath,
         }}
       >

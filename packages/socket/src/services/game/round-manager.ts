@@ -9,6 +9,7 @@ import type {
   QuestionResult,
   Quizz,
   QuizzMode,
+  QuizzTheme,
 } from "@razzia/common/types/game"
 import type { Server, Socket } from "@razzia/common/types/game/socket"
 // oxlint-disable typescript/no-unnecessary-condition
@@ -20,6 +21,7 @@ import {
   QUIZZ_MODES,
 } from "@razzia/common/constants"
 import { isEstimationOptions } from "@razzia/common/questions/options"
+import { resolveTheme } from "@razzia/common/theme"
 import {
   type Status,
   STATUS,
@@ -87,9 +89,11 @@ export class RoundManager {
   private tempOldLeaderboard: Player[] | null = null
   private questionsHistory: QuestionResult[] = []
   private autoAdvanceTimer: NodeJS.Timeout | null = null
+  private currentTheme: QuizzTheme
 
   constructor(opts: RoundManagerOptions) {
     this.opts = opts
+    this.currentTheme = resolveTheme(opts.quizz)
 
     const steps: RoundStep[] = [
       {
@@ -114,6 +118,16 @@ export class RoundManager {
     this.steps = steps.filter((step) =>
       step.gameModes.includes(opts.quizz.gameMode),
     )
+  }
+
+  // Theme of the running round. The lobby and the podium use the quiz theme.
+  get theme(): QuizzTheme {
+    return this.currentTheme
+  }
+
+  private updateTheme(category?: string): void {
+    this.currentTheme = resolveTheme(this.opts.quizz, category)
+    this.opts.io.to(this.opts.gameId).emit(EVENTS.GAME.THEME, this.currentTheme)
   }
 
   isStarted(): boolean {
@@ -285,6 +299,8 @@ export class RoundManager {
     this.currentStep = -1
 
     this.opts.onNewQuestion()
+    // Categories have no effect in survey mode.
+    this.updateTheme(this.isSurvey() ? undefined : this.question.category)
 
     this.opts.io.to(this.opts.gameId).emit(EVENTS.GAME.UPDATE_QUESTION, {
       current: this.currentQuestion + 1,
@@ -466,6 +482,7 @@ export class RoundManager {
   private finish(): void {
     this.started = false
     this.clearAutoAdvance()
+    this.updateTheme()
 
     const finalPlayers = this.isSurvey()
       ? this.opts.players.getAll()

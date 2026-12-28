@@ -15,6 +15,7 @@ import {
 } from "@razzia/web/features/questions"
 import CategoryField from "@razzia/web/features/quizz/components/QuestionEditor/QuestionEditorConfig/CategoryField"
 import ConfigField from "@razzia/web/features/quizz/components/QuestionEditor/QuestionEditorConfig/ConfigField"
+import ThemeConfig from "@razzia/web/features/quizz/components/QuestionEditor/QuestionEditorConfig/ThemeConfig"
 import { useQuizzEditor } from "@razzia/web/features/quizz/contexts/quizz-editor-context"
 
 const QuestionEditorConfig = () => {
@@ -69,6 +70,8 @@ const QuestionEditorConfig = () => {
       {gameMode === QUIZZ_MODES.QUIZ && <CategoryField />}
 
       <ConfigComponent key={currentQuestionId} />
+
+      <ThemeConfig />
     </aside>
   )
 }

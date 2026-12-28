@@ -125,6 +125,7 @@ Everything else â€” joining, `SELECT_ANSWER`, submitting answers, reconnecting â
 Other useful events while a game is in progress:
 
 - `on game:updateQuestion { current: number, total: number }`: question index changed.
+- `on game:theme { background?, colors?, answerColors? }`: look of the round that starts, see [Themes](quiz.md#themes). Also sent as `theme` when joining and reconnecting. Safe to ignore.
 - `on game:totalPlayers <count: number>`: number of players in the room changed.
 - `on game:reset <key: string>`: the session is no longer valid (manager left before start, you were kicked, game expired, etc). Treat this as "go back to the join screen."
 
@@ -234,9 +235,10 @@ Full type definitions live in [packages/common/src/types/game/socket.ts](../pack
 | ------------------------- | ------------------------------------------------------- |
 | `player:successReconnect` | `{ gameId, gameMode, status, player, currentQuestion }` |
 | `game:status`             | `{ name: Status, data }`                                |
-| `game:successJoin`        | `{ gameId, username, gameMode }`                        |
+| `game:successJoin`        | `{ gameId, username, gameMode, theme }`                 |
 | `game:totalPlayers`       | `count: number`                                         |
 | `game:updateQuestion`     | `{ current: number, total: number }`                    |
+| `game:theme`              | `{ background?, colors?, answerColors? }`               |
 | `game:playerAnswer`       | `count: number` (players who have answered so far)      |
 | `game:errorMessage`       | `key: string`                                           |
 | `game:reset`              | `key: string`                                           |

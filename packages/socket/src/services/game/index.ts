@@ -82,6 +82,7 @@ class Game {
       gameMode: quizz.gameMode,
       getManagerId: () => this._manager.id,
       isStarted: () => this.started,
+      getTheme: () => this.round.theme,
     })
 
     this.round = new RoundManager({
@@ -273,6 +274,7 @@ class Game {
       settings: this._settings,
       locked: this._locked,
       currentQuestion: this.round.getReconnectInfo(),
+      theme: this.round.theme,
       status,
       players: this.playerManager.getAll(),
     })
@@ -320,6 +322,7 @@ class Game {
       gameId: this.gameId,
       gameMode: this.gameMode,
       currentQuestion: this.round.getReconnectInfo(),
+      theme: this.round.theme,
       status,
       player: { username: player.username, points: player.points },
     })

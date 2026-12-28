@@ -11,6 +11,7 @@ import {
   useSocket,
 } from "@razzia/web/features/game/contexts/socket-context"
 import { useAnswersMusic } from "@razzia/web/features/game/hooks/useAnswersMusic"
+import { useGameTheme } from "@razzia/web/features/game/hooks/useGameTheme"
 import { useSocketConnection } from "@razzia/web/features/game/hooks/useSocketConnection"
 import { usePlayerStore } from "@razzia/web/features/game/stores/player"
 import { useQuestionStore } from "@razzia/web/features/game/stores/question"
@@ -28,6 +29,7 @@ const PlayerGamePage = () => {
   const { setQuestionStates } = useQuestionStore()
   const { t } = useTranslation()
   const syncedRef = useRef(false)
+  const { theme, setTheme } = useGameTheme()
 
   useSocketConnection()
   useAnswersMusic(status)
@@ -58,7 +60,8 @@ const PlayerGamePage = () => {
 
   useEvent(
     EVENTS.GAME.SUCCESS_JOIN,
-    ({ gameId: joinedGameId, username, gameMode }) => {
+    ({ gameId: joinedGameId, username, gameMode, theme: gameTheme }) => {
+      setTheme(gameTheme)
       updatePlayer({
         gameId: joinedGameId,
         gameMode,
@@ -77,7 +80,9 @@ const PlayerGamePage = () => {
       status: reconnectStatus,
       player,
       currentQuestion,
+      theme: gameTheme,
     }) => {
+      setTheme(gameTheme)
       updatePlayer({
         gameId: reconnectGameId,
         gameMode,
@@ -117,7 +122,7 @@ const PlayerGamePage = () => {
   }
 
   return (
-    <GameWrapper statusName={status.name}>
+    <GameWrapper statusName={status.name} background={theme?.background}>
       {CurrentComponent && <CurrentComponent data={status.data as never} />}
     </GameWrapper>
   )

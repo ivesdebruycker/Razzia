@@ -101,5 +101,15 @@
   },
   "addAnswer": "Aggiungi risposta",
   "removeAnswer": "Rimuovi risposta",
-  "markCorrect": "Segna {{label}} come corretta"
+  "markCorrect": "Segna {{label}} come corretta",
+  "theme": {
+    "quizz": "Tema del quiz",
+    "round": "Tema del round: {{name}}",
+    "background": "Sfondo",
+    "primary": "Colore principale",
+    "answers": "Colori delle risposte",
+    "inherited": "Come predefinito",
+    "reset": "Ripristina",
+    "hint": "Un round usa il tema del quiz per ciò che non definisce, e il quiz usa il tema del sito."
+  }
 }

@@ -1,4 +1,4 @@
-import type { Player, QuizzMode } from "@razzia/common/types/game"
+import type { Player, QuizzMode, QuizzTheme } from "@razzia/common/types/game"
 import type { Server, Socket } from "@razzia/common/types/game/socket"
 import { EVENTS } from "@razzia/common/constants"
 import { usernameValidator } from "@razzia/common/validators/auth"
@@ -17,6 +17,7 @@ export interface PlayerManagerOptions {
   gameMode: QuizzMode
   getManagerId: () => string
   isStarted: () => boolean
+  getTheme: () => QuizzTheme
 }
 
 export class PlayerManager {
@@ -25,6 +26,7 @@ export class PlayerManager {
   private readonly gameMode: QuizzMode
   private readonly getManagerId: () => string
   private readonly isStarted: () => boolean
+  private readonly getTheme: () => QuizzTheme
   private players: Player[] = []
   readonly broadcastCount = throttle(() => {
     this.io.to(this.gameId).emit(EVENTS.GAME.TOTAL_PLAYERS, this.joinedCount())
@@ -36,12 +38,14 @@ export class PlayerManager {
     gameMode,
     getManagerId,
     isStarted,
+    getTheme,
   }: PlayerManagerOptions) {
     this.io = io
     this.gameId = gameId
     this.gameMode = gameMode
     this.getManagerId = getManagerId
     this.isStarted = isStarted
+    this.getTheme = getTheme
   }
 
   join(socket: Socket, username: string): string | null {
@@ -79,6 +83,7 @@ export class PlayerManager {
       gameId: this.gameId,
       username: result.data,
       gameMode: this.gameMode,
+      theme: this.getTheme(),
     })
 
     return null

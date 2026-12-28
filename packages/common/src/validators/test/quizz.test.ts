@@ -64,6 +64,35 @@ describe("quizzValidator", () => {
     expect(issues(data)).toEqual([])
   })
 
+  it("keeps valid themes and refuses unsafe ones", () => {
+    const data = quizz([choiceQuestion()])
+    const theme = {
+      background: "/media/a.jpg",
+      colors: { primary: "#ff9900" },
+      answerColors: ["#111111"],
+    }
+    const themed = { ...data, theme, rounds: { Art: theme } }
+
+    expect(quizzValidator.parse(themed)).toMatchObject({
+      theme,
+      rounds: { Art: theme },
+    })
+    expect(
+      quizzValidator.parse({ ...data, theme: { background: " " } }).theme
+        ?.background,
+    ).toBeUndefined()
+
+    for (const background of ["javascript:alert(1)", "data:text/html,x", "x"]) {
+      expect(issues({ ...data, theme: { background } })).toContain(
+        "errors:quizz.invalidMediaUrl",
+      )
+    }
+
+    expect(
+      issues({ ...data, rounds: { Art: { colors: { primary: "url(x)" } } } }),
+    ).toContain("errors:quizz.invalidColor")
+  })
+
   it("requires at least one question", () => {
     expect(issues(quizz([]))).toContain("errors:quizz.noQuestions")
   })

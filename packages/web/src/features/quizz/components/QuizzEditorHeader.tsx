@@ -73,6 +73,10 @@ const QuizzEditorHeader = () => {
       create(values)
     },
     (invalid) => {
+      if (invalid.theme || invalid.rounds) {
+        toast.error(t("errors:quizz.invalidMediaUrl"))
+      }
+
       if (!Array.isArray(invalid.questions)) {
         return
       }

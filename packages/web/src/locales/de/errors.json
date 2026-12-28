@@ -62,7 +62,8 @@
     "estimationInvalidOptions": "Die Schätzungseinstellungen fehlen oder sind ungültig",
     "invalidField": "Ungültiger Wert für „{{field}}“",
     "invalidOptions": "Die Einstellungen dieser Frage sind ungültig. Ändere den Antwortmodus, um sie zurückzusetzen",
-    "invalidQuestion": "Diese Frage enthält einen ungültigen Wert"
+    "invalidQuestion": "Diese Frage enthält einen ungültigen Wert",
+    "invalidColor": "Ungültige Farbe"
   },
   "result": {
     "notFound": "Ergebnis nicht gefunden"

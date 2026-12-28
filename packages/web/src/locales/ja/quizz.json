@@ -101,5 +101,15 @@
   },
   "addAnswer": "回答を追加",
   "removeAnswer": "回答を削除",
-  "markCorrect": "{{label}} を正解にする"
+  "markCorrect": "{{label}} を正解にする",
+  "theme": {
+    "quizz": "クイズのテーマ",
+    "round": "ラウンドのテーマ: {{name}}",
+    "background": "背景",
+    "primary": "メインカラー",
+    "answers": "回答の色",
+    "inherited": "既定と同じ",
+    "reset": "リセット",
+    "hint": "ラウンドで未設定の項目はクイズのテーマ、クイズで未設定の項目はサイトのテーマが使われます。"
+  }
 }

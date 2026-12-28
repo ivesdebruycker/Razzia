@@ -101,5 +101,15 @@
   },
   "addAnswer": "Antwort hinzufügen",
   "removeAnswer": "Antwort entfernen",
-  "markCorrect": "{{label}} als richtig markieren"
+  "markCorrect": "{{label}} als richtig markieren",
+  "theme": {
+    "quizz": "Quiz-Design",
+    "round": "Runden-Design: {{name}}",
+    "background": "Hintergrund",
+    "primary": "Hauptfarbe",
+    "answers": "Antwortfarben",
+    "inherited": "Wie Standard",
+    "reset": "Zurücksetzen",
+    "hint": "Eine Runde übernimmt vom Quiz, was sie nicht festlegt, und das Quiz vom Design der Website."
+  }
 }

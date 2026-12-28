@@ -72,6 +72,56 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
+describe("themes", () => {
+  const theme = { background: "/media/quizz.jpg" }
+  const rounds = { Art: { background: "/media/art.jpg" } }
+
+  it("follows the rounds, with the quiz theme around them", async () => {
+    const questions = [
+      createQuestion({ category: "Art" }),
+      createQuestion({ category: "Music" }),
+    ]
+    const { game, start, reachAnswers, events, lastEvent, manager } = setup({
+      ...createQuizz(questions),
+      theme,
+      rounds,
+    })
+    const backgrounds = () =>
+      events(game.gameId, EVENTS.GAME.THEME).map(
+        (event) => (event.data as { background?: string }).background,
+      )
+
+    expect(lastEvent("alice", EVENTS.GAME.SUCCESS_JOIN)?.data).toMatchObject({
+      theme,
+    })
+
+    await start()
+
+    expect(backgrounds()).toEqual(["/media/art.jpg"])
+
+    game.reconnect(manager)
+
+    expect(
+      lastEvent(MANAGER, EVENTS.MANAGER.SUCCESS_RECONNECT)?.data,
+    ).toMatchObject({ theme: rounds.Art })
+
+    game.advance()
+    await vi.advanceTimersByTimeAsync(TICK_MS)
+    game.advance()
+    game.advance()
+    await reachAnswers(questions[1], false)
+
+    expect(backgrounds()).toEqual(["/media/art.jpg", "/media/quizz.jpg"])
+
+    game.advance()
+    await vi.advanceTimersByTimeAsync(TICK_MS)
+    game.advance()
+
+    expect(backgrounds().at(-1)).toBe("/media/quizz.jpg")
+    expect(backgrounds()).toHaveLength(3)
+  })
+})
+
 describe("joining a game", () => {
   it("requires a username unless usernames are generated", () => {
     const { game, createSocket } = setup(createQuizz([createQuestion()]), [])

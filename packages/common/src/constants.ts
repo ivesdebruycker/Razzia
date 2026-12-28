@@ -11,6 +11,7 @@ export const EVENTS = {
     RESET: "game:reset",
     UPDATE_QUESTION: "game:updateQuestion",
     PLAYER_ANSWER: "game:playerAnswer",
+    THEME: "game:theme",
   },
   PLAYER: {
     SUCCESS_RECONNECT: "player:successReconnect",
@@ -92,6 +93,8 @@ export const MEDIA_TYPES = {
 } as const
 
 export const MEDIA_URL_PREFIX = "/media/"
+
+export const BRANDING_URL_PREFIX = "/branding/"
 
 export const MAX_MEDIA_SIZE = 100 * 1024 * 1024
 

@@ -62,7 +62,8 @@
     "estimationInvalidOptions": "La configuración de la estimación falta o no es válida",
     "invalidField": "Valor no válido para «{{field}}»",
     "invalidOptions": "La configuración de esta pregunta no es válida. Cambia el modo de respuesta para restablecerla",
-    "invalidQuestion": "Esta pregunta contiene un valor no válido"
+    "invalidQuestion": "Esta pregunta contiene un valor no válido",
+    "invalidColor": "Color no válido"
   },
   "result": {
     "notFound": "Resultado no encontrado"

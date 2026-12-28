@@ -62,7 +62,8 @@
     "estimationInvalidOptions": "数値推定の設定がないか、無効です",
     "invalidField": "「{{field}}」の値が無効です",
     "invalidOptions": "この質問の設定が無効です。回答モードを変更するとリセットされます",
-    "invalidQuestion": "この質問に無効な値が含まれています"
+    "invalidQuestion": "この質問に無効な値が含まれています",
+    "invalidColor": "無効な色です"
   },
   "result": {
     "notFound": "結果が見つかりません"

@@ -6,6 +6,7 @@ import { type DragEvent, useState } from "react"
 import toast from "react-hot-toast"
 import { useTranslation } from "react-i18next"
 import type { UploadedMedia } from "@razzia/common/types/game"
+import { MEDIA_TYPES } from "@razzia/common/constants"
 import Loader from "@razzia/web/components/Loader"
 import MediaCard from "@razzia/web/features/quizz/components/QuestionEditor/MediaLibrary/MediaCard"
 import MediaDropOverlay from "@razzia/web/features/quizz/components/QuestionEditor/MediaLibrary/MediaDropOverlay"
@@ -27,11 +28,13 @@ import { ApiError } from "@razzia/web/lib/api"
 interface Props {
   open: boolean
   onOpenChange: (_open: boolean) => void
+  /** Picks an image for something else than the current question. */
+  onSelectImage?: (_url: string) => void
 }
 
 const hasFiles = (e: DragEvent) => e.dataTransfer.types.includes("Files")
 
-const MediaLibrary = ({ open, onOpenChange }: Props) => {
+const MediaLibrary = ({ open, onOpenChange, onSelectImage }: Props) => {
   const { questions, updateQuestion, currentIndex } = useQuizzEditor()
   const { data, isPending } = useQuery({ ...mediaListQuery(), enabled: open })
   const { upload, pendingCount } = useUploadMedia()
@@ -63,11 +66,19 @@ const MediaLibrary = ({ open, onOpenChange }: Props) => {
   const visibleMedia = media.filter(
     (item) =>
       (filter === "all" || item.type === filter) &&
+      (!onSelectImage || item.type === MEDIA_TYPES.IMAGE) &&
       item.name.toLowerCase().includes(query),
   )
 
   const handleSelect = (item: UploadedMedia) => () => {
-    updateQuestion(currentIndex, { media: { type: item.type, url: item.url } })
+    if (onSelectImage) {
+      onSelectImage(item.url)
+    } else {
+      updateQuestion(currentIndex, {
+        media: { type: item.type, url: item.url },
+      })
+    }
+
     onOpenChange(false)
   }
 

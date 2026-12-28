@@ -101,5 +101,15 @@
   },
   "addAnswer": "Thêm câu trả lời",
   "removeAnswer": "Xóa câu trả lời",
-  "markCorrect": "Đánh dấu {{label}} là đúng"
+  "markCorrect": "Đánh dấu {{label}} là đúng",
+  "theme": {
+    "quizz": "Giao diện quiz",
+    "round": "Giao diện vòng: {{name}}",
+    "background": "Hình nền",
+    "primary": "Màu chính",
+    "answers": "Màu câu trả lời",
+    "inherited": "Giống mặc định",
+    "reset": "Đặt lại",
+    "hint": "Vòng dùng giao diện của quiz cho phần chưa đặt, còn quiz dùng giao diện của trang."
+  }
 }

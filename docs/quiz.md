@@ -49,6 +49,8 @@ Quiz Options:
 
 - `gameMode`: `"quiz"` (default) or `"survey"`, see [Survey mode](#survey-mode)
 - `subject`: Title/topic of the quiz
+- `theme`: Optional look of this quiz, see [Themes](#themes)
+- `rounds`: Optional look per round, see [Themes](#themes)
 - `questions`: Array of question objects containing:
   - `type`: `"single"` (exactly one answer), `"multi"` (one or more) or `"estimation"` (a number, see [Estimation questions](#estimation-questions)). Defaults to `"single"` when omitted
   - `question`: The question text
@@ -109,6 +111,30 @@ Here the leaderboard appears once after the two geography questions, and the mus
 - Questions without a `category` keep showing the leaderboard after each question
 - A round is a run of consecutive questions: a category that comes back later in the quiz starts a new round
 - Categories have no effect in `"survey"` mode, which has no leaderboard
+
+## Themes
+
+A quiz can have its own look, and so can each of its rounds. `rounds` is keyed by the `category` of the questions:
+
+```json
+{
+  "subject": "New Year's Eve",
+  "theme": { "background": "/media/fireworks.jpg" },
+  "rounds": {
+    "Art": {
+      "background": "/media/museum.jpg",
+      "colors": { "primary": "#c0392b" }
+    },
+    "Music": { "answerColors": ["#e74c3c", "#3498db", "#2ecc71", "#9b59b6"] }
+  }
+}
+```
+
+- `background`: a `/media/...` or `/branding/...` path, or a full `http(s)://` URL
+- `colors`: `primary`, `secondary` and `correct`, as `#rrggbb`
+- `answerColors`: up to 4 answer-button colors, as `#rrggbb`
+
+Every setting falls back on its own: round, then quiz, then the [branding](branding.md) of the site, then the default look. The lobby and the podium use the quiz theme. Both can be set in the quiz editor; the round of the selected question is the one you edit.
 
 > **Note:** the app automatically adds and manages an `id` field inside each quiz file the first time it's loaded — you don't need to set it yourself, and editing it manually may cause conflicts if it collides with another quiz's id.
 

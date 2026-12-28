@@ -62,7 +62,8 @@
     "estimationInvalidOptions": "Les réglages de l'estimation sont manquants ou invalides",
     "invalidField": "Valeur invalide pour « {{field}} »",
     "invalidOptions": "Les réglages de cette question sont invalides. Changez le mode de réponse pour les réinitialiser",
-    "invalidQuestion": "Cette question contient une valeur invalide"
+    "invalidQuestion": "Cette question contient une valeur invalide",
+    "invalidColor": "Couleur invalide"
   },
   "result": {
     "notFound": "Résultat introuvable"

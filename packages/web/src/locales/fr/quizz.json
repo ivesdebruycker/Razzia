@@ -101,5 +101,15 @@
   },
   "addAnswer": "Ajouter une réponse",
   "removeAnswer": "Retirer une réponse",
-  "markCorrect": "Marquer {{label}} comme bonne réponse"
+  "markCorrect": "Marquer {{label}} comme bonne réponse",
+  "theme": {
+    "quizz": "Thème du quiz",
+    "round": "Thème de la manche : {{name}}",
+    "background": "Arrière-plan",
+    "primary": "Couleur principale",
+    "answers": "Couleurs des réponses",
+    "inherited": "Comme par défaut",
+    "reset": "Réinitialiser",
+    "hint": "Une manche reprend le thème du quiz pour ce qu'elle ne définit pas, et le quiz celui du site."
+  }
 }

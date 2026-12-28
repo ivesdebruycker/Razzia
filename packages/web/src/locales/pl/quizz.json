@@ -101,5 +101,15 @@
   },
   "addAnswer": "Dodaj odpowiedź",
   "removeAnswer": "Usuń odpowiedź",
-  "markCorrect": "Oznacz {{label}} jako poprawną"
+  "markCorrect": "Oznacz {{label}} jako poprawną",
+  "theme": {
+    "quizz": "Motyw quizu",
+    "round": "Motyw rundy: {{name}}",
+    "background": "Tło",
+    "primary": "Kolor główny",
+    "answers": "Kolory odpowiedzi",
+    "inherited": "Jak domyślnie",
+    "reset": "Resetuj",
+    "hint": "Runda używa motywu quizu dla nieustawionych opcji, a quiz motywu strony."
+  }
 }

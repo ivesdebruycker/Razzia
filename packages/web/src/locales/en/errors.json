@@ -62,7 +62,8 @@
     "estimationInvalidOptions": "Estimation settings are missing or invalid",
     "invalidField": "Invalid value for \"{{field}}\"",
     "invalidOptions": "The settings of this question are invalid. Change the answer mode to reset them",
-    "invalidQuestion": "This question contains an invalid value"
+    "invalidQuestion": "This question contains an invalid value",
+    "invalidColor": "Invalid color"
   },
   "result": {
     "notFound": "Result not found"

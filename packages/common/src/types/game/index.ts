@@ -78,9 +78,18 @@ export interface Question {
   options?: QuestionOptions
 }
 
+export interface QuizzTheme {
+  background?: string
+  colors?: { primary?: string; secondary?: string; correct?: string }
+  answerColors?: string[]
+}
+
 export interface Quizz {
   gameMode: QuizzMode
   subject: string
+  theme?: QuizzTheme
+  /** Theme per round, by category name. */
+  rounds?: Record<string, QuizzTheme>
   questions: Question[]
 }
 

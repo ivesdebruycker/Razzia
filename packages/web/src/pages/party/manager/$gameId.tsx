@@ -11,6 +11,7 @@ import {
   useSocket,
 } from "@razzia/web/features/game/contexts/socket-context"
 import { useAnswersMusic } from "@razzia/web/features/game/hooks/useAnswersMusic"
+import { useGameTheme } from "@razzia/web/features/game/hooks/useGameTheme"
 import { useSocketConnection } from "@razzia/web/features/game/hooks/useSocketConnection"
 import { useManagerStore } from "@razzia/web/features/game/stores/manager"
 import { useQuestionStore } from "@razzia/web/features/game/stores/question"
@@ -27,6 +28,7 @@ const ManagerGamePage = () => {
   const { gameId, status, updateManager, resetManager } = useManagerStore()
   const { setQuestionStates } = useQuestionStore()
   const { t } = useTranslation()
+  const { theme, setTheme } = useGameTheme()
 
   useSocketConnection()
   useAnswersMusic(status)
@@ -53,7 +55,9 @@ const ManagerGamePage = () => {
       status: reconnectStatus,
       players,
       currentQuestion,
+      theme: gameTheme,
     }) => {
+      setTheme(gameTheme)
       updateManager({
         gameId: reconnectGameId,
         inviteCode,
@@ -123,6 +127,7 @@ const ManagerGamePage = () => {
       statusName={status.name}
       onNext={handleSkip}
       onBack={status.name === STATUS.SHOW_ROOM ? handleBack : undefined}
+      background={theme?.background}
       manager
     >
       {CurrentComponent && <CurrentComponent data={status.data as never} />}
