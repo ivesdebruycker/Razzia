@@ -17,7 +17,7 @@ const MULTIPART_OVERHEAD = 64 * 1024
 const routes = apiFactory
   .createApp()
   .use(requireManager)
-  .get("/", (c) => c.json({ media: listMedia() }))
+  .get("/", (c) => c.json({ media: listMedia(c.get("claims").user) }))
   .post(
     "/",
     bodyLimit({
@@ -30,10 +30,13 @@ const routes = apiFactory
     }),
     zValidator("form", mediaUploadValidator, i18nHook),
     async (c) =>
-      c.json(await saveMedia(c.req.valid("form").file), StatusCodes.CREATED),
+      c.json(
+        await saveMedia(c.req.valid("form").file, c.get("claims").user),
+        StatusCodes.CREATED,
+      ),
   )
   .delete("/:name", (c) => {
-    deleteMedia(c.req.param("name"))
+    deleteMedia(c.req.param("name"), c.get("claims").user)
 
     return c.body(null, StatusCodes.NO_CONTENT)
   })

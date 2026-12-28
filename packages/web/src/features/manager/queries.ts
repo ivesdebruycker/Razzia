@@ -65,7 +65,18 @@ export const updateGameSettings = ({
   json: Partial<GameSettings>
 }) => unwrap(api.games[":gameId"].settings.$patch({ param: { gameId }, json }))
 
-export const managerLogin = (password: string) =>
-  unwrap(api.auth.manager.$post({ json: { password } }))
+export const authConfigQuery = () =>
+  queryOptions({
+    queryKey: ["auth-config"],
+    queryFn: () => unwrap(api.auth.config.$get()),
+  })
+
+export interface ManagerCredentials {
+  username?: string
+  password: string
+}
+
+export const managerLogin = (json: ManagerCredentials) =>
+  unwrap(api.auth.manager.$post({ json }))
 
 export const managerLogout = () => unwrap(api.auth.logout.$post())

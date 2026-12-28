@@ -10,10 +10,12 @@ import {
 const routes = apiFactory
   .createApp()
   .use(requireManager)
-  .get("/", (c) => c.json({ results: getResultsMeta() }))
-  .get("/:id", (c) => c.json(getResultById(c.req.param("id"))))
+  .get("/", (c) => c.json({ results: getResultsMeta(c.get("claims").user) }))
+  .get("/:id", (c) =>
+    c.json(getResultById(c.req.param("id"), c.get("claims").user)),
+  )
   .delete("/:id", (c) => {
-    deleteResult(c.req.param("id"))
+    deleteResult(c.req.param("id"), c.get("claims").user)
 
     return c.body(null, StatusCodes.NO_CONTENT)
   })

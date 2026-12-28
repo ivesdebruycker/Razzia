@@ -48,5 +48,6 @@
     "play": "Trò chơi",
     "quizz": "Cấu hình",
     "results": "Kết quả"
-  }
+  },
+  "usernamePlaceholder": "Tên người dùng"
 }

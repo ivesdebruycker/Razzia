@@ -29,14 +29,15 @@ const routes = apiFactory
     zValidator("json", createGameValidator, i18nHook),
     (c) => {
       const { quizzId } = c.req.valid("json")
-      const quizz = getQuizz().find((q) => q.id === quizzId)
+      const { sub, user } = c.get("claims")
+      const quizz = getQuizz(user).find((q) => q.id === quizzId)
 
       if (!quizz) {
         return c.json({ error: "errors:quizz.notFound" }, StatusCodes.NOT_FOUND)
       }
 
       const registry = Registry.getInstance()
-      const game = new Game(getIo(), c.get("claims").sub, quizz)
+      const game = new Game(getIo(), sub, quizz, user)
 
       registry.addGame(game)
       registry.markGameAsEmpty(game)

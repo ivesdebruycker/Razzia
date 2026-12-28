@@ -15,9 +15,24 @@ export const inviteCodeValidator = z
   .string()
   .length(6, "errors:auth.invalidInviteCode")
 
+/** Also used as a folder name, so it must stay free of dots and slashes. */
+export const managerUsernameValidator = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .regex(/^[a-z0-9][a-z0-9_-]{0,31}$/u, "errors:manager.invalidPassword")
+
+export const managerAccountsValidator = z.array(
+  z.object({
+    username: managerUsernameValidator,
+    passwordHash: z.string().regex(/^scrypt:[0-9a-f]{32}:[0-9a-f]{128}$/u),
+  }),
+)
+
 export const sessionClaimsValidator = z.object({
   sub: z.string().min(1),
   role: z.enum(SESSION_ROLES),
+  user: managerUsernameValidator.optional(),
   iat: z.number(),
   exp: z.number(),
 })
@@ -31,6 +46,7 @@ export const joinTicketClaimsValidator = z.object({
 })
 
 export const managerLoginValidator = z.object({
+  username: managerUsernameValidator.optional(),
   password: z.string().min(1, "errors:manager.invalidPassword"),
 })
 

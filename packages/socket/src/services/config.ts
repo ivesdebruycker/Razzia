@@ -22,6 +22,10 @@ export const getPath = (path = "") =>
     ? resolve(inContainerPath, path)
     : resolve(process.cwd(), "../../config", path)
 
+/** Every account has its own folder, the MANAGER_PASSWORD login uses the root. */
+const getUserPath = (path: string, user?: string) =>
+  user ? getPath(join("users", user, path)) : getPath(path)
+
 const readJson = (filePath: string): Record<string, unknown> | null => {
   try {
     return JSON.parse(fs.readFileSync(filePath, "utf-8")) as Record<
@@ -55,9 +59,7 @@ const resolveFileId = (dirPath: string, file: string): string => {
 }
 
 // Never builds a path from `id` — avoids path traversal by construction.
-const findFileById = (subDir: string, id: string): string | undefined => {
-  const dirPath = getPath(subDir)
-
+const findFileById = (dirPath: string, id: string): string | undefined => {
   if (!fs.existsSync(dirPath)) {
     return undefined
   }
@@ -67,14 +69,14 @@ const findFileById = (subDir: string, id: string): string | undefined => {
   )
 }
 
-const requireFileById = (subDir: string, id: string, key: string): string => {
-  const file = findFileById(subDir, id)
+const requireFileById = (dirPath: string, id: string, key: string): string => {
+  const file = findFileById(dirPath, id)
 
   if (!file) {
     throw notFound(key)
   }
 
-  return file
+  return join(dirPath, file)
 }
 
 export const initConfig = () => {
@@ -101,13 +103,13 @@ const subjectCollator = new Intl.Collator(undefined, {
   sensitivity: "base",
 })
 
-export const getQuizzMeta = () =>
-  getQuizz()
+export const getQuizzMeta = (user?: string) =>
+  getQuizz(user)
     .map(({ id, subject }) => ({ id, subject }))
     .sort((a, b) => subjectCollator.compare(a.subject, b.subject))
 
-export const getQuizzById = (id: string): QuizzWithId => {
-  const quizz = getQuizz().find((q) => q.id === id)
+export const getQuizzById = (id: string, user?: string): QuizzWithId => {
+  const quizz = getQuizz(user).find((q) => q.id === id)
 
   if (!quizz) {
     throw notFound("errors:quizz.notFound")
@@ -116,18 +118,19 @@ export const getQuizzById = (id: string): QuizzWithId => {
   return quizz
 }
 
-export const getQuizz = (): QuizzWithId[] => {
-  const isExists = fs.existsSync(getPath("quizz"))
+export const getQuizz = (user?: string): QuizzWithId[] => {
+  const quizzPath = getUserPath("quizz", user)
+  const isExists = fs.existsSync(quizzPath)
 
   if (!isExists) {
     return []
   }
 
   try {
-    const files = listJsonFiles(getPath("quizz"))
+    const files = listJsonFiles(quizzPath)
 
     const quizz: QuizzWithId[] = files.flatMap((file) => {
-      const filePath = getPath(`quizz/${file}`)
+      const filePath = join(quizzPath, file)
       const data = readJson(filePath)
 
       if (!data) {
@@ -166,36 +169,43 @@ export const getQuizz = (): QuizzWithId[] => {
   }
 }
 
-export const updateQuizz = (id: string, data: unknown): { id: string } => {
+export const updateQuizz = (
+  id: string,
+  data: unknown,
+  user?: string,
+): { id: string } => {
   const result = quizzValidator.safeParse(data)
 
   if (!result.success) {
     throw invalidInput(result.error.issues[0].message)
   }
 
-  const file = requireFileById("quizz", id, "errors:quizz.notFound")
-
-  fs.writeFileSync(
-    join(getPath("quizz"), file),
-    JSON.stringify({ id, ...result.data }, null, 2),
+  const file = requireFileById(
+    getUserPath("quizz", user),
+    id,
+    "errors:quizz.notFound",
   )
+
+  fs.writeFileSync(file, JSON.stringify({ id, ...result.data }, null, 2))
 
   return { id }
 }
 
-export const deleteQuizz = (id: string): void => {
-  const file = requireFileById("quizz", id, "errors:quizz.notFound")
+export const deleteQuizz = (id: string, user?: string): void => {
+  const file = requireFileById(
+    getUserPath("quizz", user),
+    id,
+    "errors:quizz.notFound",
+  )
 
-  fs.unlinkSync(join(getPath("quizz"), file))
+  fs.unlinkSync(file)
 }
 
-export const saveResult = (data: GameResult): void => {
+export const saveResult = (data: GameResult, user?: string): void => {
   try {
-    const resultsPath = getPath("results")
+    const resultsPath = getUserPath("results", user)
 
-    if (!fs.existsSync(resultsPath)) {
-      fs.mkdirSync(resultsPath)
-    }
+    fs.mkdirSync(resultsPath, { recursive: true })
 
     fs.writeFileSync(
       join(resultsPath, `${nanoid()}.json`),
@@ -211,8 +221,8 @@ export const saveResult = (data: GameResult): void => {
 /** Results written before survey mode have no `gameMode` field. */
 type StoredResult = Omit<GameResult, "gameMode"> & { gameMode?: QuizzMode }
 
-export const getResultsMeta = (): GameResultMeta[] => {
-  const resultsPath = getPath("results")
+export const getResultsMeta = (user?: string): GameResultMeta[] => {
+  const resultsPath = getUserPath("results", user)
 
   if (!fs.existsSync(resultsPath)) {
     return []
@@ -248,9 +258,13 @@ export const getResultsMeta = (): GameResultMeta[] => {
   }
 }
 
-export const getResultById = (id: string): GameResult => {
-  const file = requireFileById("results", id, "errors:result.notFound")
-  const data = readJson(join(getPath("results"), file))
+export const getResultById = (id: string, user?: string): GameResult => {
+  const file = requireFileById(
+    getUserPath("results", user),
+    id,
+    "errors:result.notFound",
+  )
+  const data = readJson(file)
 
   if (!data) {
     throw notFound("errors:result.notFound")
@@ -261,13 +275,17 @@ export const getResultById = (id: string): GameResult => {
   return { ...result, gameMode: result.gameMode ?? QUIZZ_MODES.QUIZ }
 }
 
-export const deleteResult = (id: string): void => {
-  const file = requireFileById("results", id, "errors:result.notFound")
+export const deleteResult = (id: string, user?: string): void => {
+  const file = requireFileById(
+    getUserPath("results", user),
+    id,
+    "errors:result.notFound",
+  )
 
-  fs.unlinkSync(join(getPath("results"), file))
+  fs.unlinkSync(file)
 }
 
-export const saveQuizz = (data: unknown): { id: string } => {
+export const saveQuizz = (data: unknown, user?: string): { id: string } => {
   const result = quizzValidator.safeParse(data)
 
   if (!result.success) {
@@ -275,10 +293,12 @@ export const saveQuizz = (data: unknown): { id: string } => {
   }
 
   const id = nanoid()
+  const quizzPath = getUserPath("quizz", user)
   const fileName = normalizeFilename(result.data.subject, { fallback: "quizz" })
 
+  fs.mkdirSync(quizzPath, { recursive: true })
   fs.writeFileSync(
-    getPath(`quizz/${fileName}.json`),
+    join(quizzPath, `${fileName}.json`),
     JSON.stringify({ id, ...result.data }, null, 2),
   )
 

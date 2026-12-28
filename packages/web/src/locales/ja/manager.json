@@ -48,5 +48,6 @@
     "play": "プレイ",
     "quizz": "クイズ",
     "results": "結果"
-  }
+  },
+  "usernamePlaceholder": "ユーザー名"
 }

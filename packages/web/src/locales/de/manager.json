@@ -48,5 +48,6 @@
     "play": "Spielen",
     "quizz": "Quiz",
     "results": "Ergebnisse"
-  }
+  },
+  "usernamePlaceholder": "Benutzername"
 }

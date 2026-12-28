@@ -20,16 +20,23 @@ const routes = apiFactory
   .createApp()
   .use(requireManager)
   .use(limitBody(QUIZZ_BODY_LIMIT, "errors:quizz.tooLarge"))
-  .get("/", (c) => c.json({ quizz: getQuizzMeta() }))
-  .get("/:id", (c) => c.json(getQuizzById(c.req.param("id"))))
+  .get("/", (c) => c.json({ quizz: getQuizzMeta(c.get("claims").user) }))
+  .get("/:id", (c) =>
+    c.json(getQuizzById(c.req.param("id"), c.get("claims").user)),
+  )
   .post("/", zValidator("json", quizzValidator, i18nHook), (c) =>
-    c.json(saveQuizz(c.req.valid("json")), StatusCodes.CREATED),
+    c.json(
+      saveQuizz(c.req.valid("json"), c.get("claims").user),
+      StatusCodes.CREATED,
+    ),
   )
   .patch("/:id", zValidator("json", quizzValidator, i18nHook), (c) =>
-    c.json(updateQuizz(c.req.param("id"), c.req.valid("json"))),
+    c.json(
+      updateQuizz(c.req.param("id"), c.req.valid("json"), c.get("claims").user),
+    ),
   )
   .delete("/:id", (c) => {
-    deleteQuizz(c.req.param("id"))
+    deleteQuizz(c.req.param("id"), c.get("claims").user)
 
     return c.body(null, StatusCodes.NO_CONTENT)
   })

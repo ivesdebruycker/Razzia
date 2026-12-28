@@ -6,6 +6,7 @@ import type { SessionClaims } from "@razzia/common/types/auth"
 import { SESSION_ROLES } from "@razzia/common/constants"
 import { type ApiEnv } from "@razzia/socket/api/factory"
 import { verifyToken } from "@razzia/socket/services/auth"
+import { hasManagerAccount } from "@razzia/socket/services/users"
 
 const UNAUTHORIZED = { error: "errors:auth.unauthorized" } as const
 
@@ -63,7 +64,11 @@ export const requireSession = defineMiddleware<ApiEnv>(async (c, next) => {
 export const requireManager = defineMiddleware<ApiEnv>(async (c, next) => {
   const claims = await readClaims(c)
 
-  if (!claims || claims.role !== SESSION_ROLES.MANAGER) {
+  if (
+    !claims ||
+    claims.role !== SESSION_ROLES.MANAGER ||
+    (claims.user && !hasManagerAccount(claims.user))
+  ) {
     return c.json(UNAUTHORIZED, StatusCodes.UNAUTHORIZED)
   }
 

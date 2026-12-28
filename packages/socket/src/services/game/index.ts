@@ -58,7 +58,12 @@ class Game {
     { name: Status; data: StatusDataMap[Status] }
   >()
 
-  constructor(io: Server, managerClientId: string, quizz: Quizz) {
+  constructor(
+    io: Server,
+    managerClientId: string,
+    quizz: Quizz,
+    managerUser?: string,
+  ) {
     this.io = io
     this.gameId = uuid()
     this.inviteCode = createInviteCode()
@@ -92,7 +97,7 @@ class Game {
         this.playerStatus.clear()
         this.managerStatus = null
       },
-      onGameFinished: saveResult,
+      onGameFinished: (result) => saveResult(result, managerUser),
       getSettings: () => this._settings,
     })
 

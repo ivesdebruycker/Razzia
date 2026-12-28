@@ -51,5 +51,6 @@
     "play": "Graj",
     "quizz": "Quizy",
     "results": "Wyniki"
-  }
+  },
+  "usernamePlaceholder": "Nazwa użytkownika"
 }

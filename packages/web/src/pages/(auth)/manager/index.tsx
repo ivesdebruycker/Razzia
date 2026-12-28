@@ -1,20 +1,27 @@
-import { useMutation } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router"
 import toast from "react-hot-toast"
 import { useTranslation } from "react-i18next"
 import { SESSION_ROLES } from "@razzia/common/constants"
 import ManagerPassword from "@razzia/web/features/manager/components/ManagerPassword"
-import { managerLogin } from "@razzia/web/features/manager/queries"
+import {
+  authConfigQuery,
+  managerLogin,
+} from "@razzia/web/features/manager/queries"
 import { ApiError } from "@razzia/web/lib/api"
 import { getRole, setToken } from "@razzia/web/lib/session"
 
 const ManagerAuthPage = () => {
   const navigate = useNavigate()
   const { t } = useTranslation()
+  const queryClient = useQueryClient()
+  const { data: authConfig } = useQuery(authConfigQuery())
 
   const { mutate, isPending } = useMutation({
     mutationFn: managerLogin,
     onSuccess: (session) => {
+      // The cache may still hold the quizzes of another account.
+      queryClient.clear()
       setToken(session.token)
       navigate({ to: "/manager/config" })
     },
@@ -25,7 +32,13 @@ const ManagerAuthPage = () => {
     },
   })
 
-  return <ManagerPassword onSubmit={mutate} disabled={isPending} />
+  return (
+    <ManagerPassword
+      onSubmit={mutate}
+      hasAccounts={authConfig?.hasAccounts}
+      disabled={isPending}
+    />
+  )
 }
 
 export const Route = createFileRoute("/(auth)/manager/")({

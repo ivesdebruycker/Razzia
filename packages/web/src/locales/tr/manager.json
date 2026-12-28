@@ -48,5 +48,6 @@
     "play": "Oyna",
     "quizz": "Test",
     "results": "Sonuçlar"
-  }
+  },
+  "usernamePlaceholder": "Kullanıcı adı"
 }

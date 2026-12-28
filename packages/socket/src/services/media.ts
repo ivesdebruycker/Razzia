@@ -29,7 +29,7 @@ const EXTENSIONS = [...EXTENSION_TYPES.keys()]
 
 const MEDIA_NAME_PATTERN = new RegExp(`^[A-Za-z0-9_-]+\\.(${EXTENSIONS})$`, "u")
 
-const getMediaDir = () => getPath("media")
+const getMediaDir = (user?: string) => getPath(join("media", user ?? ""))
 
 const isAcceptedMime = (
   mime: string,
@@ -38,7 +38,12 @@ const isAcceptedMime = (
 const toUploadedMedia = (
   name: string,
   type: UploadedMediaType,
-): UploadedMedia => ({ name, url: `${MEDIA_URL_PREFIX}${name}`, type })
+  user?: string,
+): UploadedMedia => ({
+  name,
+  url: `${MEDIA_URL_PREFIX}${user ? `${user}/` : ""}${name}`,
+  type,
+})
 
 const isRegularFile = (path: string) => {
   try {
@@ -48,8 +53,8 @@ const isRegularFile = (path: string) => {
   }
 }
 
-export const listMedia = (): UploadedMedia[] => {
-  const dir = getMediaDir()
+export const listMedia = (user?: string): UploadedMedia[] => {
+  const dir = getMediaDir(user)
 
   if (!fs.existsSync(dir)) {
     return []
@@ -67,7 +72,7 @@ export const listMedia = (): UploadedMedia[] => {
 
       return [
         {
-          media: toUploadedMedia(name, type),
+          media: toUploadedMedia(name, type, user),
           mtime: fs.statSync(path).mtimeMs,
         },
       ]
@@ -76,7 +81,10 @@ export const listMedia = (): UploadedMedia[] => {
     .map(({ media }) => media)
 }
 
-export const saveMedia = async (file: File): Promise<UploadedMedia> => {
+export const saveMedia = async (
+  file: File,
+  user?: string,
+): Promise<UploadedMedia> => {
   const buffer = Buffer.from(await file.arrayBuffer())
   const detected = await fileTypeFromBuffer(buffer)
 
@@ -85,7 +93,7 @@ export const saveMedia = async (file: File): Promise<UploadedMedia> => {
   }
 
   const { ext, type } = ACCEPTED_MEDIA_TYPES[detected.mime]
-  const dir = getMediaDir()
+  const dir = getMediaDir(user)
   const baseName = file.name.replace(/\.[^.]*$/u, "")
   const generateName = () =>
     `${normalizeFilename(baseName, { fallback: "media", maxLength: MAX_SLUG_LENGTH })}${ext}`
@@ -102,15 +110,15 @@ export const saveMedia = async (file: File): Promise<UploadedMedia> => {
 
   fs.writeFileSync(join(dir, name), buffer)
 
-  return toUploadedMedia(name, type)
+  return toUploadedMedia(name, type, user)
 }
 
-export const deleteMedia = (name: string): void => {
+export const deleteMedia = (name: string, user?: string): void => {
   if (!MEDIA_NAME_PATTERN.test(name)) {
     throw invalidInput("errors:media.invalidName")
   }
 
-  const path = join(getMediaDir(), name)
+  const path = join(getMediaDir(user), name)
 
   if (!isRegularFile(path)) {
     throw notFound("errors:media.notFound")

@@ -80,4 +80,6 @@ config/
   branding/   optional theming
 ```
 
+To give every manager their own quizzes, see [Manager Accounts](accounts.md).
+
 See [Quiz Configuration](quiz.md) and [Custom Branding](branding.md).

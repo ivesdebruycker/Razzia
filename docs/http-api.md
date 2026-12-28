@@ -44,27 +44,31 @@ Body `{ "token"?: string }` (an empty or absent body is fine). Always answers `2
 { "token": "…", "clientId": "…", "role": "player", "expiresAt": 1789017512 }
 ```
 
-| Input                    | Behaviour                                                     |
-| ------------------------ | ------------------------------------------------------------- |
-| none / unparseable       | mints a fresh `clientId`, role `player`                       |
-| valid, unexpired         | returned **as-is** — idempotent, keeps an active manager role |
-| valid signature, expired | re-minted **keeping `clientId`**, role forced to `player`     |
-| bad signature            | mints a fresh session (the secret was rotated)                |
+| Input                    | Behaviour                                                                    |
+| ------------------------ | ---------------------------------------------------------------------------- |
+| none / unparseable       | mints a fresh `clientId`, role `player`                                      |
+| valid, unexpired         | returned **as-is** — idempotent, keeps an active manager role                |
+| valid signature, expired | re-minted **keeping `clientId`** (not for accounts), role forced to `player` |
+| bad signature            | mints a fresh session (the secret was rotated)                               |
 
 Keeping `clientId` on expiry is what preserves a player's seat across a refresh; forcing `player` is what downgrades a stale manager.
 
 ### `POST /api/auth/manager`
 
-Body `{ "password": string }`. Upgrades the caller's session to `manager`, keeping the same `clientId` when a bearer is sent. Returns the same shape as `/api/auth/session`.
+Body `{ "username"?: string, "password": string }`. Without a username, upgrades the caller's session to `manager`, keeping the same `clientId` when a bearer is sent. With one, logs in to that [account](accounts.md) and always mints a fresh `clientId`. Returns the same shape as `/api/auth/session`.
 
 - `401 errors:manager.invalidPassword` — wrong password
 - `403 errors:manager.passwordNotConfigured` — `MANAGER_PASSWORD` is not set
 
 There is **no rate limit**, matching the previous socket behaviour.
 
+### `GET /api/auth/config`
+
+No bearer needed. Answers `200 { "hasAccounts": boolean }`, which tells the login page whether to show the username field.
+
 ### `POST /api/auth/logout`
 
-Bearer required. Mints a fresh `player` token for the same `clientId` and returns it.
+Bearer required. Mints a fresh `player` token and returns it. The `clientId` stays the same, except for an [account](accounts.md): running games belong to a `clientId`, so an account never leaves its own to the next session of the browser.
 
 Logout is **stateless**: the old manager token stays cryptographically valid until it expires. The 12-hour manager TTL is the mitigation.
 

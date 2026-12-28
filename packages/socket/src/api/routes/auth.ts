@@ -2,7 +2,7 @@ import { zValidator } from "@hono/zod-validator"
 import { Hono, type Context } from "hono"
 import { JwtTokenExpired } from "hono/utils/jwt/types"
 import { StatusCodes } from "http-status-codes"
-import type { SessionResponse } from "@razzia/common/types/auth"
+import type { SessionClaims, SessionResponse } from "@razzia/common/types/auth"
 import { SESSION_ROLES } from "@razzia/common/constants"
 import {
   managerLoginValidator,
@@ -21,6 +21,10 @@ import {
   verifyIgnoringExpiry,
   verifyToken,
 } from "@razzia/socket/services/auth"
+import {
+  getManagerAccounts,
+  verifyManagerAccount,
+} from "@razzia/socket/services/users"
 
 const readRequestToken = async (c: Context): Promise<string | undefined> => {
   try {
@@ -43,8 +47,16 @@ const readRequestToken = async (c: Context): Promise<string | undefined> => {
 const freshPlayerSession = (): Promise<SessionResponse> =>
   mintToken(newClientId(), SESSION_ROLES.PLAYER)
 
+// Running games belong to a client id. An account never hands its client id over
+// to the next session of the same browser, which may be someone else's.
+const nextClientId = (claims?: SessionClaims): string =>
+  claims && !claims.user ? claims.sub : newClientId()
+
 const routes = new Hono()
   .use(limitBody(DEFAULT_BODY_LIMIT))
+  .get("/config", (c) =>
+    c.json({ hasAccounts: getManagerAccounts().length > 0 }),
+  )
   .post("/session", async (c) => {
     const token = await readRequestToken(c)
 
@@ -66,7 +78,9 @@ const routes = new Hono()
         try {
           const claims = await verifyIgnoringExpiry(token)
 
-          return c.json(await mintToken(claims.sub, SESSION_ROLES.PLAYER))
+          return c.json(
+            await mintToken(nextClientId(claims), SESSION_ROLES.PLAYER),
+          )
         } catch {
           /* Empty */
         }
@@ -79,7 +93,20 @@ const routes = new Hono()
     "/manager",
     zValidator("json", managerLoginValidator, i18nHook),
     async (c) => {
-      const { password } = c.req.valid("json")
+      const { username, password } = c.req.valid("json")
+
+      if (username) {
+        if (!(await verifyManagerAccount(username, password))) {
+          return c.json(
+            { error: "errors:manager.invalidPassword" },
+            StatusCodes.FORBIDDEN,
+          )
+        }
+
+        return c.json(
+          await mintToken(newClientId(), SESSION_ROLES.MANAGER, username),
+        )
+      }
 
       if (!managerPassword) {
         return c.json(
@@ -98,7 +125,7 @@ const routes = new Hono()
       const claims = await readClaims(c)
 
       return c.json(
-        await mintToken(claims?.sub ?? newClientId(), SESSION_ROLES.MANAGER),
+        await mintToken(nextClientId(claims), SESSION_ROLES.MANAGER),
       )
     },
   )
@@ -112,7 +139,7 @@ const routes = new Hono()
       )
     }
 
-    return c.json(await mintToken(claims.sub, SESSION_ROLES.PLAYER))
+    return c.json(await mintToken(nextClientId(claims), SESSION_ROLES.PLAYER))
   })
 
 export const auth = routes
