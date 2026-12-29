@@ -48,9 +48,17 @@ export const NO_TIME_LIMIT = -1
 
 export const AUTO_ADVANCE_DELAY = { MIN: 3, MAX: 600 } as const
 
+/** When players get to see points and ranks. */
+export const SCORE_VISIBILITY = {
+  QUESTION: "question",
+  ROUND: "round",
+  END: "end",
+} as const
+
 export const createDefaultGameSettings = (): GameSettings => ({
   generatedUsernames: false,
   answersOnly: false,
+  scoreVisibility: SCORE_VISIBILITY.QUESTION,
   autoAdvance: {
     enable: false,
     responsesDelay: 10,

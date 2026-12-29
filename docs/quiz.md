@@ -108,6 +108,8 @@ By default the leaderboard is shown after every question. To play in rounds inst
 
 Here the leaderboard appears once after the two geography questions, and the music question goes straight to the podium as the last one.
 
+Every round opens with a title screen: its category, its number and how many questions it has. It stays until the host clicks Next, or for 5 seconds when auto-advance is on.
+
 - Questions without a `category` keep showing the leaderboard after each question
 - A round is a run of consecutive questions: a category that comes back later in the quiz starts a new round
 - Categories have no effect in `"survey"` mode, which has no leaderboard

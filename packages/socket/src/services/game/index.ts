@@ -324,7 +324,10 @@ class Game {
       currentQuestion: this.round.getReconnectInfo(),
       theme: this.round.theme,
       status,
-      player: { username: player.username, points: player.points },
+      player: {
+        username: player.username,
+        points: this.round.getShownPoints(player),
+      },
     })
     this.playerManager.broadcastCount()
 

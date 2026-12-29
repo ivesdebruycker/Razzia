@@ -47,7 +47,14 @@
       "label": "Réponses seules",
       "hint": "Les joueurs ne voient que les boutons de réponse, avec un bouton pour relire la question."
     },
-    "title": "Réglages de la partie"
+    "title": "Réglages de la partie",
+    "scoreVisibility": {
+      "label": "Afficher les scores",
+      "hint": "Quand les points et les places sont affichés. Les joueurs voient toujours si leur réponse est juste.",
+      "question": "Après chaque question",
+      "round": "Après chaque manche",
+      "end": "Seulement à la fin"
+    }
   },
   "startGame": "Démarrer",
   "summary": {
@@ -65,5 +72,11 @@
   },
   "showQrCode": "Afficher le QR code",
   "streak": "Série de bonnes réponses",
-  "pinDigit": "Chiffre {{position}} du code PIN"
+  "pinDigit": "Chiffre {{position}} du code PIN",
+  "round": {
+    "number": "Manche {{current}} sur {{total}}",
+    "questions": "Questions : {{value}}"
+  },
+  "scoreGain": "{{value}} depuis le dernier score",
+  "scoreBehind": "Derrière {{name}}"
 }

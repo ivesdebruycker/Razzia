@@ -207,7 +207,7 @@ const GameWrapper = ({
                 <p className="text-gray-800">{player?.username}</p>
                 {gameMode !== QUIZZ_MODES.SURVEY && (
                   <div className="rounded-lg bg-gray-800 px-3 py-1 text-lg">
-                    {player?.points}
+                    {player?.points ?? 0}
                   </div>
                 )}
               </div>

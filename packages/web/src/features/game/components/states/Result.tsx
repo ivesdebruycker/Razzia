@@ -11,9 +11,7 @@ interface Props {
   data: CommonStatusDataMap["SHOW_RESULT"]
 }
 
-const Result = ({
-  data: { correct, message, points, myPoints, rank, aheadOfMe },
-}: Props) => {
+const Result = ({ data: { correct, message, score } }: Props) => {
   const { updatePlayer } = usePlayerStore()
   const { t } = useTranslation()
 
@@ -22,7 +20,11 @@ const Result = ({
   })
 
   useEffect(() => {
-    updatePlayer(({ player }) => ({ player: { ...player, points: myPoints } }))
+    if (score) {
+      updatePlayer(({ player }) => ({
+        player: { ...player, points: score.myPoints },
+      }))
+    }
 
     sfxResults()
     // oxlint-disable-next-line
@@ -38,14 +40,16 @@ const Result = ({
       <h2 className="mt-1 text-4xl font-bold text-white drop-shadow-lg">
         {t(message)}
       </h2>
-      <p className="mt-1 text-xl font-bold text-white drop-shadow-lg">
-        {t("game:resultTop")}
-        {t("game:rank", { count: rank, ordinal: true })}
-        {aheadOfMe ? `${t("game:resultBehind")}${aheadOfMe}` : ""}
-      </p>
-      {correct && (
+      {score && (
+        <p className="mt-1 text-xl font-bold text-white drop-shadow-lg">
+          {t("game:resultTop")}
+          {t("game:rank", { count: score.rank, ordinal: true })}
+          {score.aheadOfMe ? `${t("game:resultBehind")}${score.aheadOfMe}` : ""}
+        </p>
+      )}
+      {score && correct && (
         <span className="mt-2 rounded-lg bg-black/40 px-4 py-2 text-2xl font-bold text-white drop-shadow-lg">
-          +{points}
+          +{score.points}
         </span>
       )}
     </section>

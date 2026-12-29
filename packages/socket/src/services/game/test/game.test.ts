@@ -6,6 +6,7 @@ import {
   NO_TIME_LIMIT,
   QUESTION_TYPES,
   QUIZZ_MODES,
+  SCORE_VISIBILITY,
   SCORING_MODES,
 } from "@razzia/common/constants"
 import { STATUS } from "@razzia/common/types/game/status"
@@ -57,7 +58,19 @@ const setup = (quizz: Quizz, players = ["Alice", "Bob"]) => {
 
   const start = async () => {
     void game.start(manager)
-    await reachAnswers(quizz.questions[0])
+
+    if (!quizz.questions[0].category || quizz.gameMode === QUIZZ_MODES.SURVEY) {
+      await reachAnswers(quizz.questions[0])
+
+      return
+    }
+
+    await vi.advanceTimersByTimeAsync(
+      FIRST_QUESTION_DELAY_MS - NEXT_QUESTION_DELAY_MS,
+    )
+    expect(status(game.gameId)?.name).toBe(STATUS.SHOW_ROUND)
+    game.advance()
+    await reachAnswers(quizz.questions[0], false)
   }
 
   return { ...fake, game, manager, sockets, status, start, reachAnswers }
@@ -81,11 +94,12 @@ describe("themes", () => {
       createQuestion({ category: "Art" }),
       createQuestion({ category: "Music" }),
     ]
-    const { game, start, reachAnswers, events, lastEvent, manager } = setup({
-      ...createQuizz(questions),
-      theme,
-      rounds,
-    })
+    const { game, start, status, reachAnswers, events, lastEvent, manager } =
+      setup({
+        ...createQuizz(questions),
+        theme,
+        rounds,
+      })
     const backgrounds = () =>
       events(game.gameId, EVENTS.GAME.THEME).map(
         (event) => (event.data as { background?: string }).background,
@@ -109,6 +123,9 @@ describe("themes", () => {
     await vi.advanceTimersByTimeAsync(TICK_MS)
     game.advance()
     game.advance()
+    expect(status(game.gameId)?.name).toBe(STATUS.SHOW_ROUND)
+    expect(backgrounds().at(-1)).toBe("/media/quizz.jpg")
+    game.advance()
     await reachAnswers(questions[1], false)
 
     expect(backgrounds()).toEqual(["/media/art.jpg", "/media/quizz.jpg"])
@@ -117,8 +134,152 @@ describe("themes", () => {
     await vi.advanceTimersByTimeAsync(TICK_MS)
     game.advance()
 
-    expect(backgrounds().at(-1)).toBe("/media/quizz.jpg")
-    expect(backgrounds()).toHaveLength(3)
+    expect(status(MANAGER)?.name).toBe(STATUS.FINISHED)
+    expect(backgrounds()).toHaveLength(2)
+  })
+})
+
+describe("score visibility", () => {
+  const questions = [
+    createQuestion({ category: "Art" }),
+    createQuestion({ category: "Art" }),
+    createQuestion({ category: "Music" }),
+  ]
+
+  const playQuestion = async (
+    { game, sockets }: ReturnType<typeof setup>,
+    answers: [number, number],
+  ) => {
+    sockets.forEach((socket, index) => {
+      game.selectAnswer(socket, [answers[index]])
+    })
+    await vi.advanceTimersByTimeAsync(TICK_MS)
+  }
+
+  it("keeps scores to the end of each round", async () => {
+    const run = setup(createQuizz(questions))
+    const { game, status, start, reachAnswers, sockets, lastEvent } = run
+
+    game.updateSettings({ scoreVisibility: SCORE_VISIBILITY.ROUND })
+    await start()
+    await playQuestion(run, [0, 1])
+
+    expect(status("alice")).toEqual({
+      name: STATUS.SHOW_RESULT,
+      data: { correct: true, message: "game:correct" },
+    })
+
+    game.reconnect(sockets[0])
+
+    expect(
+      lastEvent("alice", EVENTS.PLAYER.SUCCESS_RECONNECT)?.data,
+    ).toMatchObject({ player: { points: 0 } })
+
+    game.advance()
+    await reachAnswers(questions[1], false)
+    await playQuestion(run, [0, 0])
+    game.advance()
+
+    expect(status(MANAGER)?.name).toBe(STATUS.SHOW_LEADERBOARD)
+    expect(status("alice")).toEqual({
+      name: STATUS.SHOW_SCORE,
+      data: { points: 2000, myPoints: 2000, rank: 1, aheadOfMe: null },
+    })
+    expect(status("bob")).toMatchObject({
+      name: STATUS.SHOW_SCORE,
+      data: { myPoints: 1000, rank: 2, aheadOfMe: "Alice" },
+    })
+  })
+
+  it("keeps scores to the podium", async () => {
+    const run = setup(createQuizz(questions))
+    const { game, status, start, reachAnswers } = run
+
+    game.updateSettings({ scoreVisibility: SCORE_VISIBILITY.END })
+    await start()
+    await playQuestion(run, [0, 1])
+    game.advance()
+    await reachAnswers(questions[1], false)
+    await playQuestion(run, [0, 1])
+    game.advance()
+
+    // No leaderboard: straight to the title of the next round.
+    expect(status(game.gameId)?.name).toBe(STATUS.SHOW_ROUND)
+
+    game.advance()
+    await reachAnswers(questions[2], false)
+    await playQuestion(run, [1, 0])
+
+    expect(status("bob")?.data).not.toHaveProperty("score")
+
+    game.advance()
+
+    expect(status("alice")).toMatchObject({
+      name: STATUS.FINISHED,
+      data: { rank: 1, points: 2000 },
+    })
+  })
+})
+
+describe("round titles", () => {
+  const INTRO_DELAY_MS = FIRST_QUESTION_DELAY_MS - NEXT_QUESTION_DELAY_MS
+  const rounds = [
+    createQuestion({ category: "Art" }),
+    createQuestion({ category: "Art " }),
+    createQuestion(),
+    createQuestion({ category: "Music" }),
+  ]
+
+  it("waits on the title until the manager moves on", async () => {
+    const { game, manager, status, lastEvent } = setup(createQuizz(rounds))
+
+    void game.start(manager)
+    await vi.advanceTimersByTimeAsync(INTRO_DELAY_MS)
+
+    const intro = {
+      name: STATUS.SHOW_ROUND,
+      data: { name: "Art", roundNumber: 1, totalRounds: 2, totalQuestions: 2 },
+    }
+
+    expect(status(game.gameId)).toEqual(intro)
+
+    await vi.advanceTimersByTimeAsync(60_000)
+    game.reconnect(manager)
+
+    expect(
+      lastEvent(MANAGER, EVENTS.MANAGER.SUCCESS_RECONNECT)?.data,
+    ).toMatchObject({ status: intro })
+
+    game.advance()
+
+    expect(status(game.gameId)?.name).toBe(STATUS.SHOW_PREPARED)
+  })
+
+  it("moves on by itself with auto-advance", async () => {
+    const { game, manager, status } = setup(createQuizz(rounds))
+
+    game.updateSettings({
+      autoAdvance: { enable: true, responsesDelay: 5, leaderboardDelay: 5 },
+    })
+    void game.start(manager)
+    await vi.advanceTimersByTimeAsync(INTRO_DELAY_MS)
+    expect(status(game.gameId)?.name).toBe(STATUS.SHOW_ROUND)
+    await vi.advanceTimersByTimeAsync(5 * TICK_MS)
+    expect(status(game.gameId)?.name).toBe(STATUS.SHOW_PREPARED)
+  })
+
+  it("is left out in survey mode and without categories", async () => {
+    for (const quizz of [
+      createQuizz(rounds, QUIZZ_MODES.SURVEY),
+      createQuizz([createQuestion()]),
+    ]) {
+      const { game, manager, status } = setup(quizz)
+
+      void game.start(manager)
+      // oxlint-disable-next-line no-await-in-loop
+      await vi.advanceTimersByTimeAsync(INTRO_DELAY_MS)
+      expect(status(game.gameId)?.name).toBe(STATUS.SHOW_PREPARED)
+    }
   })
 })
 
@@ -281,11 +442,14 @@ describe("quiz flow", () => {
 
     expect(status("alice")).toMatchObject({
       name: STATUS.SHOW_RESULT,
-      data: { correct: true, points: 1000, rank: 1, aheadOfMe: null },
+      data: {
+        correct: true,
+        score: { points: 1000, myPoints: 1000, rank: 1, aheadOfMe: null },
+      },
     })
     expect(status("bob")).toMatchObject({
       name: STATUS.SHOW_RESULT,
-      data: { correct: false, rank: 2, aheadOfMe: "Alice" },
+      data: { correct: false, score: { rank: 2, aheadOfMe: "Alice" } },
     })
     expect(status(MANAGER)).toMatchObject({
       name: STATUS.SHOW_RESPONSES,
@@ -351,7 +515,10 @@ describe("quiz flow", () => {
     game.selectAnswer(alice, [0])
     await vi.advanceTimersByTimeAsync(TICK_MS)
 
-    expect(status("bob")?.data).toMatchObject({ correct: true, points: 1000 })
+    expect(status("bob")?.data).toMatchObject({
+      correct: true,
+      score: { points: 1000 },
+    })
     expect(status("alice")?.data).toMatchObject({ correct: false })
   })
 
@@ -488,8 +655,8 @@ describe("quiz flow", () => {
     game.selectAnswer(alice, [0])
     await vi.advanceTimersByTimeAsync(TICK_MS)
 
-    expect(status("bob")?.data).toMatchObject({ points: 1000 })
-    expect(status("alice")?.data).toMatchObject({ points: 500 })
+    expect(status("bob")?.data).toMatchObject({ score: { points: 1000 } })
+    expect(status("alice")?.data).toMatchObject({ score: { points: 500 } })
   })
 
   it("clamps estimations to the range and ignores invalid ones", async () => {

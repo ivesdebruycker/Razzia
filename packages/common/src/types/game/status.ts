@@ -8,10 +8,12 @@ import type {
 export const STATUS = {
   SHOW_ROOM: "SHOW_ROOM",
   SHOW_START: "SHOW_START",
+  SHOW_ROUND: "SHOW_ROUND",
   SHOW_PREPARED: "SHOW_PREPARED",
   SHOW_QUESTION: "SHOW_QUESTION",
   SELECT_ANSWER: "SELECT_ANSWER",
   SHOW_RESULT: "SHOW_RESULT",
+  SHOW_SCORE: "SHOW_SCORE",
   SHOW_RESPONSES: "SHOW_RESPONSES",
   SHOW_LEADERBOARD: "SHOW_LEADERBOARD",
   FINISHED: "FINISHED",
@@ -21,8 +23,22 @@ export const STATUS = {
 
 export type Status = (typeof STATUS)[keyof typeof STATUS]
 
+export interface PlayerScore {
+  /** Earned since the last time the score was shown. */
+  points: number
+  myPoints: number
+  rank: number
+  aheadOfMe: string | null
+}
+
 export interface CommonStatusDataMap {
   SHOW_START: { time: number; subject: string }
+  SHOW_ROUND: {
+    name: string
+    roundNumber: number
+    totalRounds: number
+    totalQuestions: number
+  }
   SHOW_PREPARED: {
     totalAnswers: number
     questionNumber: number
@@ -46,16 +62,16 @@ export interface CommonStatusDataMap {
   SHOW_RESULT: {
     correct: boolean
     message: string
-    points: number
-    myPoints: number
-    rank: number
-    aheadOfMe: string | null
+    /** Absent while the host keeps the scores hidden. */
+    score?: PlayerScore
   }
+  SHOW_SCORE: PlayerScore
   WAIT: { text: string }
   FINISHED: {
     subject: string
     top: Array<Pick<Player, "username" | "points">>
     rank?: number
+    points?: number
   }
   SUMMARY: { subject: string; totalPlayers: number; totalQuestions: number }
 }

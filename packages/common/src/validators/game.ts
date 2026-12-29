@@ -1,5 +1,5 @@
 import z from "zod"
-import { AUTO_ADVANCE_DELAY } from "@razzia/common/constants"
+import { AUTO_ADVANCE_DELAY, SCORE_VISIBILITY } from "@razzia/common/constants"
 import {
   inviteCodeValidator,
   usernameValidator,
@@ -27,6 +27,7 @@ const delayValidator = z
 export const gameSettingsSchema = z.object({
   generatedUsernames: z.boolean(),
   answersOnly: z.boolean(),
+  scoreVisibility: z.enum(SCORE_VISIBILITY),
   autoAdvance: z.object({
     enable: z.boolean(),
     responsesDelay: delayValidator,

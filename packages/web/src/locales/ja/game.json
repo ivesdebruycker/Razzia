@@ -46,7 +46,14 @@
       "label": "回答のみ",
       "hint": "プレイヤーには回答ボタンだけが表示され、問題はボタンで読み直せます。"
     },
-    "title": "ゲーム設定"
+    "title": "ゲーム設定",
+    "scoreVisibility": {
+      "label": "スコアの表示",
+      "hint": "ポイントと順位を表示するタイミング。正解かどうかは常に表示されます。",
+      "question": "問題ごと",
+      "round": "ラウンドごと",
+      "end": "最後のみ"
+    }
   },
   "startGame": "開始",
   "summary": {
@@ -64,5 +71,11 @@
   },
   "showQrCode": "QRコードを表示",
   "streak": "連続正解",
-  "pinDigit": "PIN の {{position}} 桁目"
+  "pinDigit": "PIN の {{position}} 桁目",
+  "round": {
+    "number": "ラウンド {{current}} / {{total}}",
+    "questions": "問題数: {{value}}"
+  },
+  "scoreGain": "前回のスコアから {{value}}",
+  "scoreBehind": "{{name}} の次"
 }

@@ -46,7 +46,14 @@
       "label": "Solo respuestas",
       "hint": "Los jugadores solo ven los botones de respuesta, con un botón para volver a leer la pregunta."
     },
-    "title": "Ajustes de la partida"
+    "title": "Ajustes de la partida",
+    "scoreVisibility": {
+      "label": "Mostrar puntuación",
+      "hint": "Cuándo se muestran los puntos y las posiciones. Los jugadores siempre ven si acertaron.",
+      "question": "Tras cada pregunta",
+      "round": "Tras cada ronda",
+      "end": "Solo al final"
+    }
   },
   "startGame": "Iniciar",
   "summary": {
@@ -64,5 +71,11 @@
   },
   "showQrCode": "Mostrar código QR",
   "streak": "Racha de respuestas",
-  "pinDigit": "Dígito {{position}} del PIN"
+  "pinDigit": "Dígito {{position}} del PIN",
+  "round": {
+    "number": "Ronda {{current}} de {{total}}",
+    "questions": "Preguntas: {{value}}"
+  },
+  "scoreGain": "{{value}} desde el último resultado",
+  "scoreBehind": "Detrás de {{name}}"
 }

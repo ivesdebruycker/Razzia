@@ -49,7 +49,14 @@
       "label": "Answers only",
       "hint": "Players only see the answer buttons, with a button to read the question again."
     },
-    "title": "Game settings"
+    "title": "Game settings",
+    "scoreVisibility": {
+      "label": "Show scores",
+      "hint": "When points and ranks are shown. Players always see whether their answer was right.",
+      "question": "After each question",
+      "round": "After each round",
+      "end": "Only at the end"
+    }
   },
   "startGame": "Start",
   "summary": {
@@ -67,5 +74,11 @@
   },
   "showQrCode": "Show QR code",
   "streak": "Answer streak",
-  "pinDigit": "PIN digit {{position}}"
+  "pinDigit": "PIN digit {{position}}",
+  "round": {
+    "number": "Round {{current}} of {{total}}",
+    "questions": "Questions: {{value}}"
+  },
+  "scoreGain": "{{value}} since the last score",
+  "scoreBehind": "Behind {{name}}"
 }

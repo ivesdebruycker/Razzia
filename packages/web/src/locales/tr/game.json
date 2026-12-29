@@ -46,7 +46,14 @@
       "label": "Yalnızca cevaplar",
       "hint": "Oyuncular yalnızca cevap butonlarını görür; soruyu tekrar okumak için bir buton bulunur."
     },
-    "title": "Oyun ayarları"
+    "title": "Oyun ayarları",
+    "scoreVisibility": {
+      "label": "Puanları göster",
+      "hint": "Puan ve sıralamanın ne zaman gösterileceği. Oyuncular cevaplarının doğru olup olmadığını her zaman görür.",
+      "question": "Her sorudan sonra",
+      "round": "Her turdan sonra",
+      "end": "Yalnızca sonda"
+    }
   },
   "startGame": "Başlat",
   "summary": {
@@ -64,5 +71,11 @@
   },
   "showQrCode": "QR kodunu göster",
   "streak": "Doğru cevap serisi",
-  "pinDigit": "PIN'in {{position}}. rakamı"
+  "pinDigit": "PIN'in {{position}}. rakamı",
+  "round": {
+    "number": "Tur {{current}} / {{total}}",
+    "questions": "Sorular: {{value}}"
+  },
+  "scoreGain": "Son skordan beri {{value}}",
+  "scoreBehind": "{{name}} önünde"
 }

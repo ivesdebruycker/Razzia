@@ -1,4 +1,5 @@
 import { nanoid } from "nanoid"
+import { isDeepStrictEqual } from "util"
 import type {
   Answer,
   GameResult,
@@ -19,10 +20,12 @@ import {
   MEDIA_TYPES,
   NO_TIME_LIMIT,
   QUIZZ_MODES,
+  SCORE_VISIBILITY,
 } from "@razzia/common/constants"
 import { isEstimationOptions } from "@razzia/common/questions/options"
 import { resolveTheme } from "@razzia/common/theme"
 import {
+  type PlayerScore,
   type Status,
   STATUS,
   type StatusDataMap,
@@ -47,6 +50,8 @@ type SendFn = <T extends Status>(
   _status: T,
   _data: StatusDataMap[T],
 ) => void
+
+const ROUND_INTRO_DELAY = 5
 
 export interface RoundManagerOptions {
   quizz: Quizz
@@ -76,6 +81,7 @@ export class RoundManager {
   private started = false
   private currentQuestion = 0
   private currentStep = -1
+  private showingRound = false
   private playersAnswers: Answer[] = []
   private answeredIds = new Set<string>()
   private readonly broadcastAnswerCount = throttle(() => {
@@ -86,6 +92,8 @@ export class RoundManager {
   private startTime = 0
   private acceptingAnswers = false
   private leaderboard: Player[] = []
+  // By client id, as socket ids change on reconnect.
+  private shownPoints = new Map<string, number>()
   private tempOldLeaderboard: Player[] | null = null
   private questionsHistory: QuestionResult[] = []
   private autoAdvanceTimer: NodeJS.Timeout | null = null
@@ -107,7 +115,10 @@ export class RoundManager {
       {
         name: "leaderboard",
         gameModes: [QUIZZ_MODES.QUIZ],
-        skip: () => this.isLastQuestion() || this.isSameCategoryNext(),
+        skip: () =>
+          this.isLastQuestion() ||
+          this.isSameCategoryNext() ||
+          this.opts.getSettings().scoreVisibility === SCORE_VISIBILITY.END,
         enter: () => {
           this.showLeaderboard()
         },
@@ -126,7 +137,13 @@ export class RoundManager {
   }
 
   private updateTheme(category?: string): void {
-    this.currentTheme = resolveTheme(this.opts.quizz, category)
+    const theme = resolveTheme(this.opts.quizz, category)
+
+    if (isDeepStrictEqual(theme, this.currentTheme)) {
+      return
+    }
+
+    this.currentTheme = theme
     this.opts.io.to(this.opts.gameId).emit(EVENTS.GAME.THEME, this.currentTheme)
   }
 
@@ -151,6 +168,37 @@ export class RoundManager {
     const next = this.opts.quizz.questions[this.currentQuestion + 1]
 
     return Boolean(category) && next?.category?.trim() === category
+  }
+
+  /** What to announce when the current question opens a round. */
+  private getRoundIntro(): StatusDataMap["SHOW_ROUND"] | null {
+    // Categories have no effect in survey mode.
+    if (this.isSurvey()) {
+      return null
+    }
+
+    const names = this.opts.quizz.questions.map((q) => q.category?.trim())
+    const opensRound = (index: number) =>
+      Boolean(names[index]) && names[index] !== names[index - 1]
+    const name = names[this.currentQuestion]
+
+    if (!name || !opensRound(this.currentQuestion)) {
+      return null
+    }
+
+    const openings = names.flatMap((_, index) =>
+      opensRound(index) ? [index] : [],
+    )
+    const end = names.findIndex(
+      (other, index) => index > this.currentQuestion && other !== name,
+    )
+
+    return {
+      name,
+      roundNumber: openings.indexOf(this.currentQuestion) + 1,
+      totalRounds: openings.length,
+      totalQuestions: (end < 0 ? names.length : end) - this.currentQuestion,
+    }
   }
 
   private isSurvey(): boolean {
@@ -240,7 +288,7 @@ export class RoundManager {
     this.opts.io.to(this.opts.gameId).emit(EVENTS.GAME.START_COOLDOWN)
     await this.opts.cooldown.start(3)
 
-    void this.newQuestion()
+    this.enterQuestion()
   }
 
   advance(): void {
@@ -249,6 +297,13 @@ export class RoundManager {
     }
 
     this.clearAutoAdvance()
+
+    if (this.showingRound) {
+      this.showingRound = false
+      void this.newQuestion()
+
+      return
+    }
 
     if (this.isAskingQuestion()) {
       this.acceptingAnswers = false
@@ -288,7 +343,25 @@ export class RoundManager {
     }
 
     this.currentQuestion += 1
-    void this.newQuestion()
+    this.enterQuestion()
+  }
+
+  // A round opens with its title, until the manager moves on.
+  private enterQuestion(): void {
+    const intro = this.started ? this.getRoundIntro() : null
+
+    if (!intro) {
+      void this.newQuestion()
+
+      return
+    }
+
+    this.currentStep = -1
+    this.showingRound = true
+    this.opts.onNewQuestion()
+    this.updateTheme(intro.name)
+    this.opts.broadcast(STATUS.SHOW_ROUND, intro)
+    this.scheduleAutoAdvance(ROUND_INTRO_DELAY)
   }
 
   private async newQuestion(): Promise<void> {
@@ -427,16 +500,19 @@ export class RoundManager {
 
     this.opts.players.replace(sortedPlayers)
 
-    sortedPlayers.forEach((player, index) => {
-      const aheadPlayer = sortedPlayers[index - 1]
+    const showScore =
+      this.opts.getSettings().scoreVisibility === SCORE_VISIBILITY.QUESTION
 
+    sortedPlayers.forEach((player, index) => {
       this.opts.send(player.id, STATUS.SHOW_RESULT, {
         correct: player.lastCorrect,
         message: player.lastCorrect ? "game:correct" : "game:wrong",
-        points: player.lastPoints,
-        myPoints: player.points,
-        rank: index + 1,
-        aheadOfMe: aheadPlayer ? aheadPlayer.username : null,
+        ...(showScore && {
+          score: {
+            ...this.revealScore(sortedPlayers, index),
+            points: player.lastPoints,
+          },
+        }),
       })
     })
 
@@ -452,6 +528,25 @@ export class RoundManager {
     this.resetAnswers()
   }
 
+  /** Points a player may know about, which can lag behind the real ones. */
+  getShownPoints(player: Player): number {
+    return this.shownPoints.get(player.clientId) ?? 0
+  }
+
+  private revealScore(ranking: Player[], index: number): PlayerScore {
+    const player = ranking[index]
+    const before = this.getShownPoints(player)
+
+    this.shownPoints.set(player.clientId, player.points)
+
+    return {
+      points: player.points - before,
+      myPoints: player.points,
+      rank: index + 1,
+      aheadOfMe: index > 0 ? ranking[index - 1].username : null,
+    }
+  }
+
   private showLeaderboard(): void {
     const oldLeaderboard = this.tempOldLeaderboard ?? this.leaderboard
 
@@ -461,6 +556,16 @@ export class RoundManager {
     })
 
     this.tempOldLeaderboard = null
+
+    if (this.opts.getSettings().scoreVisibility === SCORE_VISIBILITY.ROUND) {
+      this.leaderboard.forEach((player, index) => {
+        this.opts.send(
+          player.id,
+          STATUS.SHOW_SCORE,
+          this.revealScore(this.leaderboard, index),
+        )
+      })
+    }
   }
 
   private finishSurvey(): void {
@@ -521,6 +626,7 @@ export class RoundManager {
         subject: this.opts.quizz.subject,
         top,
         rank: index + 1,
+        points: this.revealScore(this.leaderboard, index).myPoints,
       })
     })
   }
@@ -597,6 +703,7 @@ export class RoundManager {
 
   dispose(): void {
     this.started = false
+    this.showingRound = false
     this.acceptingAnswers = false
     this.clearAutoAdvance()
     this.broadcastAnswerCount.cancel()

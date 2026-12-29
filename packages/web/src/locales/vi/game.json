@@ -47,7 +47,14 @@
       "label": "Chỉ hiện đáp án",
       "hint": "Người chơi chỉ thấy các nút đáp án, kèm một nút để đọc lại câu hỏi."
     },
-    "title": "Cài đặt trò chơi"
+    "title": "Cài đặt trò chơi",
+    "scoreVisibility": {
+      "label": "Hiển thị điểm",
+      "hint": "Khi nào hiển thị điểm và thứ hạng. Người chơi luôn biết câu trả lời đúng hay sai.",
+      "question": "Sau mỗi câu hỏi",
+      "round": "Sau mỗi vòng",
+      "end": "Chỉ ở cuối"
+    }
   },
   "startGame": "Bắt đầu trò chơi",
   "summary": {
@@ -65,5 +72,11 @@
   },
   "showQrCode": "Hiện mã QR",
   "streak": "Chuỗi trả lời đúng",
-  "pinDigit": "Chữ số {{position}} của mã PIN"
+  "pinDigit": "Chữ số {{position}} của mã PIN",
+  "round": {
+    "number": "Vòng {{current}} / {{total}}",
+    "questions": "Số câu hỏi: {{value}}"
+  },
+  "scoreGain": "{{value}} kể từ lần trước",
+  "scoreBehind": "Sau {{name}}"
 }

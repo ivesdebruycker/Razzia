@@ -46,7 +46,14 @@
       "label": "Nur Antworten",
       "hint": "Die Spieler sehen nur die Antwortknöpfe, mit einem Knopf, um die Frage erneut zu lesen."
     },
-    "title": "Spieleinstellungen"
+    "title": "Spieleinstellungen",
+    "scoreVisibility": {
+      "label": "Punktestand zeigen",
+      "hint": "Wann Punkte und Platzierungen gezeigt werden. Ob die Antwort richtig war, sehen die Spieler immer.",
+      "question": "Nach jeder Frage",
+      "round": "Nach jeder Runde",
+      "end": "Nur am Ende"
+    }
   },
   "startGame": "Starten",
   "summary": {
@@ -64,5 +71,11 @@
   },
   "showQrCode": "QR-Code anzeigen",
   "streak": "Antwortserie",
-  "pinDigit": "PIN-Ziffer {{position}}"
+  "pinDigit": "PIN-Ziffer {{position}}",
+  "round": {
+    "number": "Runde {{current}} von {{total}}",
+    "questions": "Fragen: {{value}}"
+  },
+  "scoreGain": "{{value}} seit dem letzten Stand",
+  "scoreBehind": "Hinter {{name}}"
 }

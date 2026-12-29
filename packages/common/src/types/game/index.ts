@@ -4,6 +4,7 @@ import type {
   MEDIA_TYPES,
   QUESTION_TYPES,
   QUIZZ_MODES,
+  SCORE_VISIBILITY,
   SCORING_MODES,
 } from "@razzia/common/constants"
 
@@ -106,9 +107,13 @@ export interface AutoAdvanceSettings {
   leaderboardDelay: number
 }
 
+export type ScoreVisibility =
+  (typeof SCORE_VISIBILITY)[keyof typeof SCORE_VISIBILITY]
+
 export interface GameSettings {
   generatedUsernames: boolean
   answersOnly: boolean
+  scoreVisibility: ScoreVisibility
   autoAdvance: AutoAdvanceSettings
 }
 

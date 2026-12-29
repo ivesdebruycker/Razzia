@@ -41,6 +41,8 @@ test("plays video and audio questions", async ({ page: manager, newPage }) => {
   await joinGame(player, pin, "Alice")
   await expect(manager.getByText("Alice")).toBeVisible()
   await startGame(manager)
+  await expect(player.getByRole("heading", { name: "Round" })).toBeVisible()
+  await next(manager)
 
   await expect(manager.locator("video[src='/media/clip.mp4']")).toBeVisible()
   await answer(player, "Right")
