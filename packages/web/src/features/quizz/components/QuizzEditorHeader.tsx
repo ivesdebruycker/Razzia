@@ -1,11 +1,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { useNavigate } from "@tanstack/react-router"
+import { useBlocker, useNavigate } from "@tanstack/react-router"
 import clsx from "clsx"
 import { Controller, useFormContext } from "react-hook-form"
 import toast from "react-hot-toast"
 import { useTranslation } from "react-i18next"
 import type { QuizzValidated } from "@razzia/common/validators/quizz"
 import { QUIZZ_MODES } from "@razzia/common/constants"
+import AlertDialog from "@razzia/web/components/AlertDialog"
 import Button from "@razzia/web/components/Button"
 import FieldError from "@razzia/web/components/forms/FieldError"
 import Input from "@razzia/web/components/Input"
@@ -25,7 +26,7 @@ const QUIZZ_MODE_LIST = Object.values(QUIZZ_MODES)
 
 const QuizzEditorHeader = () => {
   const { quizzId, setCurrentIndex } = useQuizzEditor()
-  const { handleSubmit, control } = useFormContext<
+  const { handleSubmit, control, getValues, reset, formState } = useFormContext<
     QuizzFormValues,
     unknown,
     QuizzValidated
@@ -33,6 +34,13 @@ const QuizzEditorHeader = () => {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { t } = useTranslation()
+  const { isDirty } = formState
+
+  const blocker = useBlocker({
+    shouldBlockFn: () => isDirty,
+    enableBeforeUnload: () => isDirty,
+    withResolver: true,
+  })
 
   const handleExit = () => {
     navigate({ to: "/manager/config" })
@@ -45,18 +53,28 @@ const QuizzEditorHeader = () => {
   }
 
   const onSaved = (messageKey: string) => {
+    // The saved values become the reference for what counts as unsaved.
+    reset(getValues(), { keepValues: true })
     queryClient.invalidateQueries({ queryKey: quizzKeys.all })
     toast.success(t(messageKey))
-    handleExit()
   }
 
-  const { mutate: create } = useMutation({
+  const { mutate: create, isPending: isCreating } = useMutation({
     mutationFn: createQuizz,
-    onSuccess: () => onSaved("quizz:quizzSaved"),
+    onSuccess: ({ id }) => {
+      onSaved("quizz:quizzSaved")
+      // From now on, saving updates this quizz instead of creating another one.
+      navigate({
+        to: "/manager/quizz/$quizzId",
+        params: { quizzId: id },
+        replace: true,
+        ignoreBlocker: true,
+      })
+    },
     onError,
   })
 
-  const { mutate: update } = useMutation({
+  const { mutate: update, isPending: isUpdating } = useMutation({
     mutationFn: updateQuizz,
     onSuccess: () => onSaved("quizz:quizzUpdated"),
     onError,
@@ -84,6 +102,7 @@ const QuizzEditorHeader = () => {
       const index = invalid.questions.findIndex(Boolean)
 
       if (index >= 0) {
+        toast.error(t("quizz:questionHasErrors"))
         setCurrentIndex(index)
       }
     },
@@ -141,10 +160,23 @@ const QuizzEditorHeader = () => {
         >
           {t("common:exit")}
         </Button>
-        <Button className="text-md bg-primary px-4 py-2" onClick={handleSave}>
+        <Button
+          className="text-md bg-primary px-4 py-2"
+          onClick={handleSave}
+          disabled={isCreating || isUpdating}
+        >
           {t("common:save")}
         </Button>
       </div>
+
+      <AlertDialog
+        open={blocker.status === "blocked"}
+        onCancel={() => blocker.reset?.()}
+        title={t("quizz:unsaved.title")}
+        description={t("quizz:unsaved.description")}
+        confirmLabel={t("quizz:unsaved.leave")}
+        onConfirm={() => blocker.proceed?.()}
+      />
     </header>
   )
 }

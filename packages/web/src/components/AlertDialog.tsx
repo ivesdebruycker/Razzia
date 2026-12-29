@@ -4,7 +4,10 @@ import { useTranslation } from "react-i18next"
 import Button from "@razzia/web/components/Button"
 
 interface Props {
-  trigger: ReactNode
+  trigger?: ReactNode
+  /** Without a trigger, the parent decides when the dialog is open. */
+  open?: boolean
+  onCancel?: () => void
   title: string
   description: string
   confirmLabel?: string
@@ -13,6 +16,8 @@ interface Props {
 
 const AlertDialog = ({
   trigger,
+  open,
+  onCancel,
   title,
   description,
   confirmLabel,
@@ -21,8 +26,17 @@ const AlertDialog = ({
   const { t } = useTranslation()
 
   return (
-    <RadixAlertDialog.Root>
-      <RadixAlertDialog.Trigger asChild>{trigger}</RadixAlertDialog.Trigger>
+    <RadixAlertDialog.Root
+      open={open}
+      onOpenChange={(isOpen) => {
+        if (!isOpen) {
+          onCancel?.()
+        }
+      }}
+    >
+      {trigger && (
+        <RadixAlertDialog.Trigger asChild>{trigger}</RadixAlertDialog.Trigger>
+      )}
 
       <RadixAlertDialog.Portal>
         <RadixAlertDialog.Overlay className="fixed inset-0 z-50 bg-black/40 data-[state=open]:animate-fade" />

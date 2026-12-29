@@ -111,5 +111,10 @@
     "inherited": "Come predefinito",
     "reset": "Ripristina",
     "hint": "Un round usa il tema del quiz per ciò che non definisce, e il quiz usa il tema del sito."
+  },
+  "unsaved": {
+    "title": "Modifiche non salvate",
+    "description": "Ci sono modifiche non ancora salvate. Se esci ora, andranno perse.",
+    "leave": "Esci senza salvare"
   }
 }

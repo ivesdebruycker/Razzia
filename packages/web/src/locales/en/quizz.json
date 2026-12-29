@@ -111,5 +111,10 @@
     "inherited": "Same as default",
     "reset": "Reset",
     "hint": "A round uses the quizz theme for what it does not set, and the quizz uses the site theme."
+  },
+  "unsaved": {
+    "title": "Unsaved changes",
+    "description": "You have changes that are not saved yet. If you leave now, they are lost.",
+    "leave": "Leave without saving"
   }
 }

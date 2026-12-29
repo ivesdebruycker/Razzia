@@ -111,5 +111,10 @@
     "inherited": "Comme par défaut",
     "reset": "Réinitialiser",
     "hint": "Une manche reprend le thème du quiz pour ce qu'elle ne définit pas, et le quiz celui du site."
+  },
+  "unsaved": {
+    "title": "Modifications non enregistrées",
+    "description": "Certaines modifications ne sont pas enregistrées. Si vous quittez maintenant, elles seront perdues.",
+    "leave": "Quitter sans enregistrer"
   }
 }

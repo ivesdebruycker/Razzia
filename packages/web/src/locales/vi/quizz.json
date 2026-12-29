@@ -111,5 +111,10 @@
     "inherited": "Giống mặc định",
     "reset": "Đặt lại",
     "hint": "Vòng dùng giao diện của quiz cho phần chưa đặt, còn quiz dùng giao diện của trang."
+  },
+  "unsaved": {
+    "title": "Thay đổi chưa lưu",
+    "description": "Bạn có thay đổi chưa được lưu. Nếu rời đi bây giờ, chúng sẽ bị mất.",
+    "leave": "Rời đi mà không lưu"
   }
 }

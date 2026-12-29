@@ -111,5 +111,10 @@
     "inherited": "Jak domyślnie",
     "reset": "Resetuj",
     "hint": "Runda używa motywu quizu dla nieustawionych opcji, a quiz motywu strony."
+  },
+  "unsaved": {
+    "title": "Niezapisane zmiany",
+    "description": "Masz niezapisane zmiany. Jeśli teraz wyjdziesz, zostaną utracone.",
+    "leave": "Wyjdź bez zapisywania"
   }
 }

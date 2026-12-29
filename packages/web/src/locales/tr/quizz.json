@@ -111,5 +111,10 @@
     "inherited": "Varsayılanla aynı",
     "reset": "Sıfırla",
     "hint": "Tur, belirlemediği ayarlar için quiz temasını, quiz de site temasını kullanır."
+  },
+  "unsaved": {
+    "title": "Kaydedilmemiş değişiklikler",
+    "description": "Henüz kaydedilmemiş değişiklikler var. Şimdi çıkarsan kaybolacaklar.",
+    "leave": "Kaydetmeden çık"
   }
 }

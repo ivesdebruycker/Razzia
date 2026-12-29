@@ -53,6 +53,8 @@ export const saveQuizz = async (
 ) => {
   await page.getByRole("button", { name: t("common:save") }).click()
   await expect(page.getByText(message)).toBeVisible()
+  await page.getByRole("button", { name: t("common:exit") }).click()
+  await expect(page).toHaveURL(/\/manager\/config$/u)
 }
 
 export const readQuizz = (subject: string): Quizz | undefined => {

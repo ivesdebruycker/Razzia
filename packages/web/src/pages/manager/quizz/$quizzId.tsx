@@ -15,12 +15,19 @@ const QuizzEditPage = () => {
   const { quizzId } = Route.useParams()
   const navigate = useNavigate()
   const { t } = useTranslation()
-  const { data: quizz, isPending, error } = useQuery(quizzQuery(quizzId))
+  // The editor only reads the quizz once: never start from a cached version,
+  // which could be older than the file and overwrite it on save.
+  const {
+    data: quizz,
+    isPending,
+    error,
+  } = useQuery({ ...quizzQuery(quizzId), gcTime: 0 })
 
   const hasNotifiedRef = useRef(false)
 
   useEffect(() => {
-    if (!error || hasNotifiedRef.current) {
+    // Keep the editor open when only a later refresh fails.
+    if (!error || quizz || hasNotifiedRef.current) {
       return
     }
 
@@ -29,7 +36,7 @@ const QuizzEditPage = () => {
       t(error instanceof ApiError ? error.key : "errors:quizz.notFound"),
     )
     navigate({ to: "/manager/config" })
-  }, [error, navigate, t])
+  }, [error, quizz, navigate, t])
 
   if (isPending) {
     return (

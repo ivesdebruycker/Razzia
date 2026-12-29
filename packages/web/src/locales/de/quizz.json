@@ -111,5 +111,10 @@
     "inherited": "Wie Standard",
     "reset": "Zurücksetzen",
     "hint": "Eine Runde übernimmt vom Quiz, was sie nicht festlegt, und das Quiz vom Design der Website."
+  },
+  "unsaved": {
+    "title": "Nicht gespeicherte Änderungen",
+    "description": "Du hast Änderungen, die noch nicht gespeichert sind. Wenn du jetzt gehst, gehen sie verloren.",
+    "leave": "Ohne Speichern verlassen"
   }
 }
