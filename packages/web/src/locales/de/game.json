@@ -67,7 +67,9 @@
   "wrong": "Schade",
   "estimation": {
     "yourAnswer": "Deine Antwort",
-    "rangeHint": "Zwischen {{min}} und {{max}}"
+    "rangeHint": "Zwischen {{min}} und {{max}}",
+    "earlier": "Einen Monat früher",
+    "later": "Einen Monat später"
   },
   "showQrCode": "QR-Code anzeigen",
   "streak": "Antwortserie",

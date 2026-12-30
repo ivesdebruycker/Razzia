@@ -67,7 +67,9 @@
   "wrong": "Maalesef yanlış",
   "estimation": {
     "yourAnswer": "Cevabınız",
-    "rangeHint": "{{min}} ile {{max}} arasında"
+    "rangeHint": "{{min}} ile {{max}} arasında",
+    "earlier": "Bir ay önce",
+    "later": "Bir ay sonra"
   },
   "showQrCode": "QR kodunu göster",
   "streak": "Doğru cevap serisi",

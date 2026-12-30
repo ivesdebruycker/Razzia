@@ -50,7 +50,15 @@
         "step": "Krok",
         "stepHint": "Dokładność suwaka i oczekiwanej odpowiedzi",
         "margin": "Margines",
-        "marginHint": "Odpowiedzi mieszczące się w tej odległości od poprawnej dostają od 100% (dokładne trafienie) do 50% punktów. Odpowiedzi poza marginesem nie dostają nic."
+        "marginHint": "Odpowiedzi mieszczące się w tej odległości od poprawnej dostają od 100% (dokładne trafienie) do 50% punktów. Odpowiedzi poza marginesem nie dostają nic.",
+        "unit": "Rodzaj wartości",
+        "units": {
+          "number": "Liczba",
+          "month": "Miesiąc i rok"
+        },
+        "month": "Miesiąc",
+        "year": "Rok",
+        "marginMonthHint": "W miesiącach. Dokładny miesiąc daje 100%, odpowiedź na granicy marginesu 50%, dalsze nic."
       }
     },
     "deleteQuestion": "Usuń pytanie",

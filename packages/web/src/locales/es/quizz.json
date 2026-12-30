@@ -50,7 +50,15 @@
         "step": "Paso",
         "stepHint": "Precisión del deslizador y de la respuesta esperada",
         "margin": "Margen",
-        "marginHint": "Las respuestas dentro de esta distancia de la respuesta correcta obtienen del 100 % (exacta) al 50 %. Fuera de ella no obtienen nada."
+        "marginHint": "Las respuestas dentro de esta distancia de la respuesta correcta obtienen del 100 % (exacta) al 50 %. Fuera de ella no obtienen nada.",
+        "unit": "Tipo de valor",
+        "units": {
+          "number": "Número",
+          "month": "Mes y año"
+        },
+        "month": "Mes",
+        "year": "Año",
+        "marginMonthHint": "En meses. El mes exacto da el 100 %, una respuesta en el límite del margen el 50 % y más lejos nada."
       }
     },
     "deleteQuestion": "Eliminar pregunta",

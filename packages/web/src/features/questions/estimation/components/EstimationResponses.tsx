@@ -3,7 +3,7 @@ import { Check, Users } from "lucide-react"
 import type { ResponsesComponentProps } from "@razzia/web/features/questions/types"
 import { estimationAccuracy } from "@razzia/common/questions/estimation"
 import {
-  formatValue,
+  formatEstimation,
   getEstimationOptions,
   getRangeRatio,
   toPercent,
@@ -54,13 +54,14 @@ const EstimationResponses = ({
               {inRangeCount}
             </span>
             <span className="text-sm font-bold text-muted-foreground">
-              {formatValue(rangeFrom)} – {formatValue(rangeTo)}
+              {formatEstimation(rangeFrom, estimation, "short")} –{" "}
+              {formatEstimation(rangeTo, estimation, "short")}
             </span>
           </div>
         </div>
 
         <span className={clsx(BADGE_CLASS, "col-start-1")}>
-          {formatValue(min)}
+          {formatEstimation(min, estimation, "short")}
         </span>
         <div className="relative h-4 rounded-full bg-white/90 shadow-md">
           <div
@@ -75,7 +76,9 @@ const EstimationResponses = ({
             style={{ left: toPercent(getRangeRatio(solution, estimation)) }}
           />
         </div>
-        <span className={BADGE_CLASS}>{formatValue(max)}</span>
+        <span className={BADGE_CLASS}>
+          {formatEstimation(max, estimation, "short")}
+        </span>
 
         <div className="relative col-start-2 h-12">
           <span
@@ -83,7 +86,7 @@ const EstimationResponses = ({
             style={{ left: clampBadge(getRangeRatio(solution, estimation)) }}
           >
             <Check className="size-6 stroke-4" />
-            {formatValue(solution)}
+            {formatEstimation(solution, estimation)}
           </span>
         </div>
       </div>

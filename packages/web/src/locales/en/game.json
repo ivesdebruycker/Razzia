@@ -70,7 +70,9 @@
   "wrong": "Too bad",
   "estimation": {
     "yourAnswer": "Your answer",
-    "rangeHint": "Between {{min}} and {{max}}"
+    "rangeHint": "Between {{min}} and {{max}}",
+    "earlier": "One month earlier",
+    "later": "One month later"
   },
   "showQrCode": "Show QR code",
   "streak": "Answer streak",

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import type { EstimationQuestionOptions } from "@razzia/common/types/game"
 import {
-  formatValue,
+  formatEstimation,
   getRangeRatio,
   toPercent,
 } from "@razzia/web/features/questions/estimation/utils"
@@ -46,7 +46,7 @@ const EstimationScale = ({
       )}
 
       <div className="col-start-1">
-        {start ?? <span>{formatValue(min)}</span>}
+        {start ?? <span>{formatEstimation(min, options, "short")}</span>}
       </div>
 
       <div className="relative h-4 rounded-full bg-gray-200">
@@ -90,7 +90,7 @@ const EstimationScale = ({
         )}
       </div>
 
-      <div>{end ?? <span>{formatValue(max)}</span>}</div>
+      <div>{end ?? <span>{formatEstimation(max, options, "short")}</span>}</div>
     </div>
   )
 }

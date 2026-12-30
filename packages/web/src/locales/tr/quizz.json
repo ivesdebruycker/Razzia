@@ -50,7 +50,15 @@
         "step": "Adım",
         "stepHint": "Kaydırıcının ve beklenen cevabın hassasiyeti",
         "margin": "Tolerans",
-        "marginHint": "Doğru cevaba bu mesafedeki cevaplar %100'den (tam) %50'ye kadar puan alır. Tolerans dışındaki cevaplar puan almaz."
+        "marginHint": "Doğru cevaba bu mesafedeki cevaplar %100'den (tam) %50'ye kadar puan alır. Tolerans dışındaki cevaplar puan almaz.",
+        "unit": "Değer türü",
+        "units": {
+          "number": "Sayı",
+          "month": "Ay ve yıl"
+        },
+        "month": "Ay",
+        "year": "Yıl",
+        "marginMonthHint": "Ay cinsinden. Tam ay %100, marjın sınırındaki cevap %50 kazandırır, daha uzağı puan almaz."
       }
     },
     "deleteQuestion": "Soruyu sil",

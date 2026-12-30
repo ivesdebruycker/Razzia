@@ -68,7 +68,9 @@
   "wrong": "Sai rồi",
   "estimation": {
     "yourAnswer": "Câu trả lời của bạn",
-    "rangeHint": "Từ {{min}} đến {{max}}"
+    "rangeHint": "Từ {{min}} đến {{max}}",
+    "earlier": "Sớm hơn một tháng",
+    "later": "Muộn hơn một tháng"
   },
   "showQrCode": "Hiện mã QR",
   "streak": "Chuỗi trả lời đúng",

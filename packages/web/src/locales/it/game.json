@@ -68,7 +68,9 @@
   "wrong": "Peccato",
   "estimation": {
     "yourAnswer": "La tua risposta",
-    "rangeHint": "Tra {{min}} e {{max}}"
+    "rangeHint": "Tra {{min}} e {{max}}",
+    "earlier": "Un mese prima",
+    "later": "Un mese dopo"
   },
   "showQrCode": "Mostra codice QR",
   "streak": "Serie di risposte",

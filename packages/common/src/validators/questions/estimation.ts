@@ -1,9 +1,13 @@
 import { z } from "zod"
 import type { QuestionRefinement } from "@razzia/common/validators/questions"
-import { ESTIMATION_INPUT_MODES } from "@razzia/common/constants"
+import {
+  ESTIMATION_INPUT_MODES,
+  ESTIMATION_UNITS,
+} from "@razzia/common/constants"
 import { isEstimationOptions } from "@razzia/common/questions/options"
 
 export const estimationOptionsValidator = z.object({
+  unit: z.enum(ESTIMATION_UNITS).optional(),
   inputMode: z.enum(ESTIMATION_INPUT_MODES),
   min: z.number(),
   max: z.number(),
@@ -31,6 +35,13 @@ export const refineEstimationQuestion: QuestionRefinement = (
 
   if (options.min >= options.max) {
     addIssue(["options", "max"], "errors:quizz.estimationInvalidRange")
+  }
+
+  const { unit, min, max, step, margin } = options
+  const wholeValues = [min, max, step, margin, ...(solutions ?? [])]
+
+  if (unit === ESTIMATION_UNITS.MONTH && !wholeValues.every(Number.isInteger)) {
+    addIssue(["options"], "errors:quizz.estimationInvalidOptions")
   }
 
   const solution = solutions?.at(0)

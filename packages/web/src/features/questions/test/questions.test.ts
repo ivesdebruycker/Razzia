@@ -5,12 +5,17 @@ import type {
 } from "@razzia/common/types/game"
 import {
   ESTIMATION_INPUT_MODES,
+  ESTIMATION_UNITS,
   QUESTION_TYPES,
 } from "@razzia/common/constants"
 import { calculatePercentages } from "@razzia/web/features/game/utils/score"
 import {
+  convertUnit,
+  formatEstimation,
+  fromMonthValue,
   getRangeRatio,
   snapToStep,
+  toMonthValue,
 } from "@razzia/web/features/questions/estimation/utils"
 import { isAnswerCorrect } from "@razzia/web/features/questions/utils"
 
@@ -91,5 +96,73 @@ describe("calculatePercentages", () => {
       1: "67%",
     })
     expect(calculatePercentages({})).toEqual({})
+  })
+})
+
+describe("months", () => {
+  const month = { unit: ESTIMATION_UNITS.MONTH }
+
+  it("converts to a value and back", () => {
+    for (const [year, index] of [
+      [1989, 10],
+      [2000, 0],
+      [2015, 11],
+      [33, 3],
+    ]) {
+      expect(fromMonthValue(toMonthValue(year, index))).toEqual({
+        year,
+        month: index,
+      })
+    }
+
+    expect(toMonthValue(1990, 0) - toMonthValue(1989, 11)).toBe(1)
+  })
+
+  it("shows months as dates and numbers as before", () => {
+    const text = formatEstimation(toMonthValue(1989, 10), month)
+
+    expect(text).toContain("1989")
+    expect(text).toContain(
+      new Date(1989, 10, 1).toLocaleDateString(undefined, { month: "long" }),
+    )
+    expect(formatEstimation(42, {})).toBe("42")
+  })
+
+  it("keeps the period when years become months, and back", () => {
+    const years = estimationOptions({ min: 1990, max: 2025, margin: 1 })
+    const months = convertUnit(years, 2008, ESTIMATION_UNITS.MONTH)
+
+    expect(months).toEqual({
+      options: {
+        unit: ESTIMATION_UNITS.MONTH,
+        inputMode: ESTIMATION_INPUT_MODES.SLIDER,
+        min: toMonthValue(1990, 0),
+        max: toMonthValue(2025, 11),
+        step: 1,
+        margin: 12,
+      },
+      solution: toMonthValue(2008, 0),
+    })
+
+    const back = convertUnit(
+      months.options,
+      months.solution,
+      ESTIMATION_UNITS.NUMBER,
+    )
+
+    expect(back.options).toMatchObject({ min: 1990, max: 2025, margin: 1 })
+    expect(back.solution).toBe(2008)
+  })
+
+  it("starts from recent years when the bounds are no years", () => {
+    const { options, solution } = convertUnit(
+      estimationOptions(),
+      50,
+      ESTIMATION_UNITS.MONTH,
+    )
+
+    expect(options.min).toBeLessThan(solution)
+    expect(solution).toBeLessThan(options.max)
+    expect(fromMonthValue(options.max).year).toBe(new Date().getFullYear())
   })
 })

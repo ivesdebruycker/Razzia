@@ -92,6 +92,7 @@ An `"estimation"` question asks for a number instead of offering answers to pick
 - `answers`: Always an empty array
 - `solutions`: A one-element array holding the expected value, between `min` and `max`. Required in `"quiz"` mode, omitted in `"survey"` mode
 - `options.inputMode`: `"slider"` (pick a value between the bounds) or `"input"` (type a number between the bounds)
+- `options.unit`: `"number"` (default) or `"month"`, for a timeline with one stop per month. Month values count the months since year 0, `year * 12 + month - 1`: November 1989 is `1989 * 12 + 10 = 23878`. `min`, `max`, `margin` and the solution all use that unit, and players always get the slider. The quiz editor does the conversion for you
 - `options.min` / `options.max`: Bounds of the accepted values, `max` must be greater than `min`
 - `options.step`: Precision of the slider (must be greater than 0)
 - `options.margin`: How far from the expected value an answer still counts as correct. An exact answer earns `maxPoints`, an answer at the edge of the margin earns half of it, and anything further away earns nothing (and the `penalty`, if any). A margin of `0` only accepts the exact value

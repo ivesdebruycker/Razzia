@@ -67,7 +67,9 @@
   "wrong": "残念！",
   "estimation": {
     "yourAnswer": "あなたの回答",
-    "rangeHint": "{{min}} から {{max}} の間"
+    "rangeHint": "{{min}} から {{max}} の間",
+    "earlier": "1か月前",
+    "later": "1か月後"
   },
   "showQrCode": "QRコードを表示",
   "streak": "連続正解",

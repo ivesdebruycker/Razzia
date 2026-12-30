@@ -17,7 +17,10 @@ import {
   ANSWERS_LABELS,
 } from "@razzia/web/features/game/utils/constants"
 import { useResultModal } from "@razzia/web/features/manager/contexts/result-modal-context"
-import { formatValue } from "@razzia/web/features/questions/estimation/utils"
+import {
+  formatEstimation,
+  formatValue,
+} from "@razzia/web/features/questions/estimation/utils"
 
 interface AnswerRow {
   label: string
@@ -99,7 +102,7 @@ const ResultModalAnswers = () => {
     return [
       {
         label: t("manager:result.estimation.withinMargin", {
-          value: formatValue(solution),
+          value: formatEstimation(solution, options),
           margin: formatValue(options.margin),
         }),
         count: correctCount,
@@ -172,7 +175,10 @@ const ResultModalAnswers = () => {
           average !== null && (
             <p className="mb-1 text-xs text-muted-foreground">
               {t("manager:result.estimation.average", {
-                value: formatValue(Math.round(average * 100) / 100),
+                value: formatEstimation(
+                  Math.round(average * 100) / 100,
+                  isEstimationOptions(options) ? options : {},
+                ),
               })}
             </p>
           )}

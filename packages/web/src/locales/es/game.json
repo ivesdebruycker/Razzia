@@ -67,7 +67,9 @@
   "wrong": "Mala suerte",
   "estimation": {
     "yourAnswer": "Tu respuesta",
-    "rangeHint": "Entre {{min}} y {{max}}"
+    "rangeHint": "Entre {{min}} y {{max}}",
+    "earlier": "Un mes antes",
+    "later": "Un mes después"
   },
   "showQrCode": "Mostrar código QR",
   "streak": "Racha de respuestas",

@@ -1,6 +1,7 @@
 import type {
   ACCEPTED_MEDIA_TYPES,
   ESTIMATION_INPUT_MODES,
+  ESTIMATION_UNITS,
   MEDIA_TYPES,
   QUESTION_TYPES,
   QUIZZ_MODES,
@@ -21,7 +22,12 @@ export interface MultiQuestionOptions {
 export type EstimationInputMode =
   (typeof ESTIMATION_INPUT_MODES)[keyof typeof ESTIMATION_INPUT_MODES]
 
+export type EstimationUnit =
+  (typeof ESTIMATION_UNITS)[keyof typeof ESTIMATION_UNITS]
+
 export interface EstimationQuestionOptions {
+  /** Plain numbers when left out. */
+  unit?: EstimationUnit
   inputMode: EstimationInputMode
   min: number
   max: number

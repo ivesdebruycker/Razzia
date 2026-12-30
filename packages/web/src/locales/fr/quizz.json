@@ -50,7 +50,15 @@
         "step": "Pas",
         "stepHint": "Précision du curseur et de la réponse attendue",
         "margin": "Marge",
-        "marginHint": "Les réponses à cette distance de la bonne réponse rapportent de 100 % (exacte) à 50 %. Au-delà, elles ne rapportent rien."
+        "marginHint": "Les réponses à cette distance de la bonne réponse rapportent de 100 % (exacte) à 50 %. Au-delà, elles ne rapportent rien.",
+        "unit": "Type de valeur",
+        "units": {
+          "number": "Nombre",
+          "month": "Mois et année"
+        },
+        "month": "Mois",
+        "year": "Année",
+        "marginMonthHint": "En mois. Le mois exact rapporte 100 %, une réponse à la limite de la marge 50 %, au-delà rien."
       }
     },
     "deleteQuestion": "Supprimer la question",

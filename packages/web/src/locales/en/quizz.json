@@ -50,7 +50,15 @@
         "step": "Step",
         "stepHint": "Precision of the slider and the expected answer",
         "margin": "Margin",
-        "marginHint": "Answers within this distance of the correct answer score from 100% (exact) down to 50%. Answers outside score nothing."
+        "marginHint": "Answers within this distance of the correct answer score from 100% (exact) down to 50%. Answers outside score nothing.",
+        "unit": "Value type",
+        "units": {
+          "number": "Number",
+          "month": "Month and year"
+        },
+        "month": "Month",
+        "year": "Year",
+        "marginMonthHint": "In months. The exact month scores 100%, an answer at the edge of the margin 50%, anything further nothing."
       }
     },
     "deleteQuestion": "Delete question",

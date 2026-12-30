@@ -67,7 +67,9 @@
   "wrong": "Niestety",
   "estimation": {
     "yourAnswer": "Twoja odpowiedź",
-    "rangeHint": "Od {{min}} do {{max}}"
+    "rangeHint": "Od {{min}} do {{max}}",
+    "earlier": "Miesiąc wcześniej",
+    "later": "Miesiąc później"
   },
   "showQrCode": "Pokaż kod QR",
   "streak": "Seria poprawnych odpowiedzi",

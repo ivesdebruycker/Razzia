@@ -83,6 +83,12 @@ export const QUESTION_TYPES = {
   ESTIMATION: "estimation",
 } as const
 
+/** Month values count the months since year 0: `year * 12 + month - 1`. */
+export const ESTIMATION_UNITS = {
+  NUMBER: "number",
+  MONTH: "month",
+} as const
+
 export const ESTIMATION_INPUT_MODES = {
   SLIDER: "slider",
   INPUT: "input",

@@ -68,7 +68,9 @@
   "wrong": "Dommage",
   "estimation": {
     "yourAnswer": "Ta réponse",
-    "rangeHint": "Entre {{min}} et {{max}}"
+    "rangeHint": "Entre {{min}} et {{max}}",
+    "earlier": "Un mois plus tôt",
+    "later": "Un mois plus tard"
   },
   "showQrCode": "Afficher le QR code",
   "streak": "Série de bonnes réponses",

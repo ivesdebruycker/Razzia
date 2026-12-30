@@ -130,6 +130,30 @@ describe("quizzValidator", () => {
     expect(issues(quizz([choiceQuestion({ cooldown: 120 })]))).toEqual([])
   })
 
+  it("only takes whole months", () => {
+    const months = (overrides: object) =>
+      estimationQuestion({
+        solutions: [2015 * 12 + 5],
+        options: {
+          unit: "month",
+          inputMode: "slider",
+          min: 2010 * 12,
+          max: 2020 * 12,
+          step: 1,
+          margin: 12,
+          ...overrides,
+        },
+      })
+
+    expect(issues(quizz([months({})]))).toEqual([])
+    expect(issues(quizz([months({ step: 0.5 })]))).toContain(
+      "errors:quizz.estimationInvalidOptions",
+    )
+    expect(
+      quizzValidator.parse(quizz([months({})])).questions[0].options,
+    ).toMatchObject({ unit: "month" })
+  })
+
   it("rejects estimation questions without options", () => {
     expect(
       issues(quizz([estimationQuestion({ options: undefined })])),

@@ -1,12 +1,16 @@
 import clsx from "clsx"
+import { Minus, Plus } from "lucide-react"
 import { useState, type CSSProperties } from "react"
 import { useTranslation } from "react-i18next"
 import type { AnswerComponentProps } from "@razzia/web/features/questions/types"
-import { ESTIMATION_INPUT_MODES } from "@razzia/common/constants"
+import {
+  ESTIMATION_INPUT_MODES,
+  ESTIMATION_UNITS,
+} from "@razzia/common/constants"
 import Button from "@razzia/web/components/Button"
 import Input from "@razzia/web/components/Input"
 import {
-  formatValue,
+  formatEstimation,
   getEstimationOptions,
   getRangeRatio,
   snapToStep,
@@ -15,6 +19,9 @@ import {
 const BADGE_CLASS =
   "text-foreground rounded-md bg-white px-2 py-0.5 font-bold shadow-md"
 
+const STEP_CLASS =
+  "flex size-12 shrink-0 items-center justify-center rounded-xl bg-white text-foreground shadow-md active:brightness-90"
+
 const EstimationAnswers = ({
   options,
   onSubmit,
@@ -22,8 +29,9 @@ const EstimationAnswers = ({
   fill,
 }: AnswerComponentProps) => {
   const estimation = getEstimationOptions(options)
-  const { min, max, step, inputMode } = estimation
-  const isSlider = inputMode === ESTIMATION_INPUT_MODES.SLIDER
+  const { min, max, step, inputMode, unit } = estimation
+  const isMonth = unit === ESTIMATION_UNITS.MONTH
+  const isSlider = isMonth || inputMode === ESTIMATION_INPUT_MODES.SLIDER
   const { t } = useTranslation()
 
   const [value, setValue] = useState(() =>
@@ -37,8 +45,8 @@ const EstimationAnswers = ({
   const canSubmit = isSlider || isInputValid
 
   const rangeHint = t("game:estimation.rangeHint", {
-    min: formatValue(min),
-    max: formatValue(max),
+    min: formatEstimation(min, estimation),
+    max: formatEstimation(max, estimation),
   })
 
   const handleSubmit = () => {
@@ -58,10 +66,10 @@ const EstimationAnswers = ({
         </div>
         <div className="flex justify-between">
           <span className={clsx(BADGE_CLASS, "text-lg")}>
-            {formatValue(min)}
+            {formatEstimation(min, estimation, "short")}
           </span>
           <span className={clsx(BADGE_CLASS, "text-lg")}>
-            {formatValue(max)}
+            {formatEstimation(max, estimation, "short")}
           </span>
         </div>
       </div>
@@ -85,9 +93,38 @@ const EstimationAnswers = ({
       >
         {isSlider ? (
           <>
-            <output className="mx-auto min-w-24 rounded-xl bg-white px-4 py-1 text-center text-3xl font-bold text-foreground shadow-md">
-              {formatValue(value)}
-            </output>
+            <div className="flex items-center justify-center gap-3">
+              {isMonth && (
+                <button
+                  type="button"
+                  aria-label={t("game:estimation.earlier")}
+                  className={STEP_CLASS}
+                  onClick={() => setValue(snapToStep(value - step, estimation))}
+                >
+                  <Minus className="size-6" />
+                </button>
+              )}
+              <output
+                className={clsx(
+                  "rounded-xl bg-white py-1 text-center font-bold whitespace-nowrap text-foreground shadow-md",
+                  isMonth
+                    ? "w-56 px-2 text-2xl md:w-72 md:text-3xl"
+                    : "min-w-24 px-4 text-3xl",
+                )}
+              >
+                {formatEstimation(value, estimation)}
+              </output>
+              {isMonth && (
+                <button
+                  type="button"
+                  aria-label={t("game:estimation.later")}
+                  className={STEP_CLASS}
+                  onClick={() => setValue(snapToStep(value + step, estimation))}
+                >
+                  <Plus className="size-6" />
+                </button>
+              )}
+            </div>
             <div className="flex flex-col gap-3 pt-3">
               <input
                 type="range"
@@ -97,6 +134,7 @@ const EstimationAnswers = ({
                 value={value}
                 onChange={(e) => setValue(Number(e.target.value))}
                 aria-label={t("game:estimation.yourAnswer")}
+                aria-valuetext={formatEstimation(value, estimation)}
                 className="range-slider w-full"
                 style={
                   {
@@ -106,10 +144,10 @@ const EstimationAnswers = ({
               />
               <div className="flex justify-between">
                 <span className={clsx(BADGE_CLASS, "text-sm")}>
-                  {formatValue(min)}
+                  {formatEstimation(min, estimation, "short")}
                 </span>
                 <span className={clsx(BADGE_CLASS, "text-sm")}>
-                  {formatValue(max)}
+                  {formatEstimation(max, estimation, "short")}
                 </span>
               </div>
             </div>

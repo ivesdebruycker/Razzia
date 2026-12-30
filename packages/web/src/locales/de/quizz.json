@@ -50,7 +50,15 @@
         "step": "Schrittweite",
         "stepHint": "Genauigkeit des Schiebereglers und der erwarteten Antwort",
         "margin": "Toleranz",
-        "marginHint": "Antworten innerhalb dieses Abstands zur richtigen Antwort bringen 100 % (exakt) bis 50 %. Außerhalb gibt es keine Punkte."
+        "marginHint": "Antworten innerhalb dieses Abstands zur richtigen Antwort bringen 100 % (exakt) bis 50 %. Außerhalb gibt es keine Punkte.",
+        "unit": "Werttyp",
+        "units": {
+          "number": "Zahl",
+          "month": "Monat und Jahr"
+        },
+        "month": "Monat",
+        "year": "Jahr",
+        "marginMonthHint": "In Monaten. Der genaue Monat bringt 100 %, eine Antwort am Rand der Toleranz 50 %, alles darüber nichts."
       }
     },
     "deleteQuestion": "Frage löschen",

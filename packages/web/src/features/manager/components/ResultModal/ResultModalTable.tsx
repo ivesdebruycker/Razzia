@@ -9,7 +9,7 @@ import {
   ANSWERS_LABELS,
 } from "@razzia/web/features/game/utils/constants"
 import { useResultModal } from "@razzia/web/features/manager/contexts/result-modal-context"
-import { formatValue } from "@razzia/web/features/questions/estimation/utils"
+import { formatEstimation } from "@razzia/web/features/questions/estimation/utils"
 import { isAnswerCorrect } from "@razzia/web/features/questions/utils"
 
 interface RowProps {
@@ -24,18 +24,20 @@ const ResultModalTableRow = ({ playerAnswer }: RowProps) => {
   const hasAnswer = answerIds !== null && answerIds.length > 0
 
   const isCorrect = correct ?? isAnswerCorrect(questionResult, answerIds)
-  const isEstimation = isEstimationOptions(questionResult.options)
+  const estimation = isEstimationOptions(questionResult.options)
+    ? questionResult.options
+    : null
 
   return (
     <tr>
       <td className="px-5 py-2.5 font-medium">{playerName}</td>
       <td className="px-4 py-2.5">
-        {hasAnswer && isEstimation && (
+        {hasAnswer && estimation && (
           <span className="inline-flex rounded-md bg-accent px-2 py-1 text-xs font-bold text-accent-foreground">
-            {formatValue(answerIds[0])}
+            {formatEstimation(answerIds[0], estimation)}
           </span>
         )}
-        {hasAnswer && !isEstimation && (
+        {hasAnswer && !estimation && (
           <div className="flex flex-wrap gap-1">
             {answerIds.map((id) => (
               <span
